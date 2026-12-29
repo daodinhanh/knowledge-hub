@@ -1,0 +1,30 @@
+<section class="arc" id="s2">
+<h2><span class="num">02</span>Constraints</h2>
+<p>These limits apply to every project that uses this architecture. Each project adds its own site-specific constraints.</p>
+<figure><div class="bdat-stack">
+  <div class="bdat b"><div class="bh">Business</div><div class="bc"><span>24/7 three-shift operation</span><span>Validated processes: GxP, IATF 16949, ISO 9001</span><span>Change only in planned maintenance windows</span><span>OT and IT owned by different teams</span></div></div>
+  <div class="bdat-arrow" aria-hidden="true">↓</div>
+  <div class="bdat d"><div class="bh">Data</div><div class="bc"><span>SAP is the system of record</span><span>Data residency per country</span><span>Audit trail for quality records</span></div></div>
+  <div class="bdat-arrow" aria-hidden="true">↓</div>
+  <div class="bdat a"><div class="bh">Application</div><div class="bc"><span>Existing MES, WMS, PLM vendors</span><span>SAP interface options depend on S/4 release</span><span>No modifications to SAP standard</span></div></div>
+  <div class="bdat-arrow" aria-hidden="true">↓</div>
+  <div class="bdat t"><div class="bh">Technology</div><div class="bc"><span>Brownfield machines of many brands and ages</span><span>IEC 62443 zones and conduits</span><span>No inbound connections into OT</span><span>Limited or unreliable WAN at plants</span><span>AWS hosting, Entra ID sign-in</span></div></div>
+</div>
+<figcaption><b>Figure 2.</b> Constraints stacked from business (top) to technology (bottom).</figcaption></figure>
+
+<div class="tbl"><table class="mid">
+<thead><tr><th>Layer</th><th>Constraint</th><th>Consequence for the architecture <span class="inf">Inferred</span></th></tr></thead>
+<tbody>
+<tr><td><span class="tag b">B</span></td><td>Production runs 24/7. Downtime is expensive on bottleneck lines. <span class="inf">Inferred</span></td><td>The edge works on its own during WAN loss. Deploy without stopping lines.</td></tr>
+<tr><td><span class="tag b">B</span></td><td>Regulated industries require validated systems and electronic records, e.g. 21 CFR Part 11<sup class="ref"><a href="#ref-r16">R16</a></sup> or IATF 16949<sup class="ref"><a href="#ref-r17">R17</a></sup>.</td><td>Quality-relevant services keep immutable audit trails and electronic signatures. Changes are versioned.</td></tr>
+<tr><td><span class="tag d">D</span></td><td>SAP owns orders, stock, master data, quality decisions and maintenance orders.</td><td>The platform never becomes a second system of record. It mirrors SAP and asks SAP to change state.</td></tr>
+<tr><td><span class="tag d">D</span></td><td>Personal data such as operator IDs may be restricted by works councils or GDPR.</td><td>Pseudonymize operator data in analytics tiers. Use role-based access.</td></tr>
+<tr><td><span class="tag a">A</span></td><td>MES/WMS/CMMS/QMS products are already in place and differ per plant.</td><td>Adapters per vendor behind stable contracts. Domain services never call vendor APIs directly.</td></tr>
+<tr><td><span class="tag a">A</span></td><td>SAP must stay on standard ("clean core").</td><td>Use released APIs: OData, IDoc, BAPI/RFC, events. No custom tables or modifications.</td></tr>
+<tr><td><span class="tag t">T</span></td><td>PLCs from Siemens, Rockwell, Schneider, Mitsubishi, Omron and others, some 20+ years old.</td><td>A multi-protocol edge device is needed. It must support Modbus, OPC UA, MQTT and a REST client, with S7 and EtherNet/IP where needed.</td></tr>
+<tr><td><span class="tag t">T</span></td><td>The platform runs on AWS (ECS, RDS, S3, managed data services) and users sign in with Microsoft Entra ID.</td><td>Use managed services where possible. Keep the edge and the data formats portable (Iceberg, NATS, OpenTelemetry) to limit lock-in.</td></tr>
+<tr><td><span class="tag t">T</span></td><td>OT networks are segmented into zones and conduits (ISA/IEC 62443<sup class="ref"><a href="#ref-r2">R2</a></sup>) and allow outbound-only traffic.</td><td>The edge publishes outward through the industrial DMZ. Nothing from IT connects into cell zones.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================ 3 ============================ -->

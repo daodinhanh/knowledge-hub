@@ -1,0 +1,50 @@
+<section class="arc" id="s9">
+<h2><span class="num">09</span>Architecture Decisions <span class="inf">Inferred</span></h2>
+<div class="tbl"><table class="wide">
+<thead><tr><th>ADR</th><th>Layer</th><th>Decision</th><th>Context</th><th>Consequences</th></tr></thead>
+<tbody>
+<tr><td><b>ADR-01</b></td><td><span class="tag b">B</span></td><td>SAP S/4HANA is the system of record.</td><td>Two truths for orders and stock cause financial and audit problems.</td><td>All writes from the platform go through the enterprise API layer. MES and other execution systems keep their own direct SAP interfaces.</td></tr>
+<tr><td><b>ADR-02</b></td><td><span class="tag b">B</span></td><td>The 6-level digital maturity model drives the roadmap.</td><td>Projects need a shared, measurable target.</td><td>Every use case names the capabilities and target levels it moves.</td></tr>
+<tr><td><b>ADR-03</b></td><td><span class="tag d">D</span></td><td>Iceberg on S3 with the Glue Data Catalog. Redshift queries Gold in place and caches the most-used marts in its own storage.</td><td>Open format, many engines, managed services.</td><td>Gold stays in Iceberg as the single copy. Cached marts must be refreshed and governed with the same owners.</td></tr>
+<tr><td><b>ADR-04</b></td><td><span class="tag d">D</span></td><td>Departments own Gold data products. The data engineer owns Bronze and Silver.</td><td>Definitions and quality belong with the people who use the data.</td><td>Each department needs a named data product owner.</td></tr>
+<tr><td><b>ADR-05</b></td><td><span class="tag d">D</span></td><td>Three ingestion paths: request-reply through the enterprise API layer, CDC for the platform's own databases, and batch export of aggregates from the real-time path. No direct broker-to-data-platform streaming.</td><td>Keeps the data platform decoupled from the broker. Every analytical record comes from an owning system.</td><td>CDC needs logical replication on RDS.</td></tr>
+<tr><td><b>ADR-06</b></td><td><span class="tag a">A</span></td><td>An anti-corruption layer in front of every enterprise system.</td><td>Vendor models and upgrades must not leak into services.</td><td>One adapter per system to maintain.</td></tr>
+<tr><td><b>ADR-07</b></td><td><span class="tag a">A</span></td><td>Temporal only between the platform's own services.</td><td>Multi-step processes need durable state, timers and human signals.</td><td>Enterprise integration stays on the anti-corruption layer with durable streams.</td></tr>
+<tr><td><b>ADR-08</b></td><td><span class="tag a">A</span></td><td>The AI assistant reads data only through an MCP server.</td><td>Access control and grounding must hold for AI as for people.</td><td>Every data source the chatbot needs gets an MCP tool.</td></tr>
+<tr><td><b>ADR-09</b></td><td><span class="tag a">A</span></td><td>Buf and Protobuf contracts in one schema repository.</td><td>Unversioned JSON broke consumers silently.</td><td>Generated clients, breaking changes caught in CI.</td></tr>
+<tr><td><b>ADR-14</b></td><td><span class="tag a">A</span></td><td>One system per plant dispatches work and posts confirmations to SAP, normally MES.</td><td>MES and the platform's ME service could otherwise both dispatch and post.</td><td>The platform reads execution events by default and mediates only for plants without MES.</td></tr>
+<tr><td><b>ADR-15</b></td><td><span class="tag d">D</span></td><td>The ISA-95 object model is the canonical data model. B2MML is used only at interfaces that support it.</td><td>MES vendors and integrators already speak ISA-95. B2MML XML is too verbose for internal contracts.</td><td>Buf contracts mirror ISA-95 objects. Adapters translate SAP formats and B2MML at the edges.</td></tr>
+<tr><td><b>ADR-10</b></td><td><span class="tag t">T</span></td><td>Amazon ECS as the runtime for all services.</td><td>Low operating effort compared with running Kubernetes.</td><td>AWS-specific task definitions. Containers stay portable.</td></tr>
+<tr><td><b>ADR-11</b></td><td><span class="tag t">T</span></td><td>NATS JetStream with a leafnode on each edge device.</td><td>Small edge footprint, outbound-only links, replay.</td><td>Fewer off-the-shelf connectors than Kafka.</td></tr>
+<tr><td><b>ADR-12</b></td><td><span class="tag t">T</span></td><td>Edge device is an industrial PC with a local database.</td><td>Plants must keep collecting during WAN loss.</td><td>Disk sizing and patching at each site.</td></tr>
+<tr><td><b>ADR-13</b></td><td><span class="tag t">T</span></td><td>Microsoft Entra ID for user identity.</td><td>Corporate standard for single sign-on.</td><td>API Gateway validates Entra ID tokens.</td></tr>
+<tr><td><b>ADR-16</b></td><td><span class="tag t">T</span></td><td>Manual deployment gate with automated roll-back. Jenkins builds and stores every version, but only an engineer releases it to the application layer.</td><td>Production depends on the platform. Releases must be deliberate, timed and traceable, and a bad release must be undone fast.</td><td>Releases wait for the approver, so a backup approver is needed. The ECS circuit breaker and a roll-back job return to the previous revision. Database and contract changes must stay backward compatible.</td></tr>
+</tbody></table></div>
+<figure><div class="fig narrow"><pre class="mermaid">
+flowchart LR
+  A1["ADR-01 SAP is system of record"] --> A6["ADR-06 Anti-corruption layer"]
+  A1 --> A14["ADR-14 One poster per plant"]
+  A6 --> A7["ADR-07 Temporal between own services"]
+  A3["ADR-03 Iceberg, Glue, Redshift"] --> A4["ADR-04 Department data products"]
+  A4 --> A8["ADR-08 AI via MCP"]
+  A5["ADR-05 Three ingestion paths"] --> A11["ADR-11 NATS with edge leafnode"]
+  A11 --> A12["ADR-12 IPC with local DB"]
+  A9["ADR-09 Buf contracts"] --> A5
+  A15["ADR-15 ISA-95 canonical model"] --> A9
+  A10["ADR-10 AWS ECS"] --> A7
+  A2["ADR-02 Maturity roadmap"] --> A8
+  A10 --> A16["ADR-16 Manual gate, automated roll-back"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class A1,A6,A14,A7,A3,A4,A8,A5,A12,A9,A15,A10,A2,A16 c_plat
+  class A11 c_ot
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 32.</b> How decisions depend on each other.</figcaption></figure>
+</section>
+
+<!-- ============================ 10 ============================ -->

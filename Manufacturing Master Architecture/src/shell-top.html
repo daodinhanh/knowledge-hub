@@ -1,0 +1,89 @@
+<title>Digital Manufacturing Reference Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>{{styles}}</style>
+
+<header class="masthead">
+  <div class="eyebrow">arc42 · Reference architecture · Discrete, process &amp; batch manufacturing</div>
+  <h1>Digital Manufacturing Reference Architecture</h1>
+  <p class="lede">A starting point for any manufacturing digitalization project. It explains how shop-floor data travels from PLCs and SAP-controlled systems through an edge layer and a medallion lakehouse to domain applications, and how commands travel back down to MES, WMS, CMMS and QMS.</p>
+  <div class="meta"><span><b>Template</b> arc42, sections 1–12<sup class="ref"><a href="#ref-r18">R18</a></sup></span><span><b>Ordering</b> Business → Data → Application → Technology inside every section</span><span><b>Building blocks</b> linked to the deployment view</span></div>
+  <div class="legend" style="margin-top:14px"><span class="tag b">Business</span><span class="tag d">Data</span><span class="tag a">Application</span><span class="tag t">Technology</span><span>Tags mark which layer a subsection covers.</span></div>
+  <div class="legend"><span class="inf">Inferred</span><span>The author's design reasoning or practitioner judgement, not taken from an external source.</span><sup class="ref"><a href="#refs">S1</a></sup><span>Numbered source: S = SAP documentation, R = standards and other references. See <a href="#refs">Sources</a>.</span></div>
+</header>
+
+<div class="layout">
+<nav class="toc" aria-label="Contents">
+<details open>
+<summary>Contents</summary>
+<ol>
+  <li><a href="#s1"><span class="n">1</span>Introduction &amp; Goals</a>
+    <ol>
+    <li><a href="#s1-1">1.1 Purpose</a></li>
+    <li><a href="#s1-2">1.2 Goals</a></li>
+    <li><a href="#s1-3">1.3 Stakeholders</a></li>
+    </ol></li>
+  <li><a href="#s2"><span class="n">2</span>Constraints</a></li>
+  <li><a href="#s3"><span class="n">3</span>Context &amp; Scope</a>
+    <ol>
+    <li><a href="#s3-1">3.1 Business context</a>
+      <ol><li><a href="#h-3-1-1">3.1.1 Production environment</a></li><li><a href="#h-3-1-2">3.1.2 Plant value stream</a></li><li><a href="#h-3-1-3">3.1.3 Production strategies and the customer order decoupling point</a></li><li><a href="#h-3-1-4">3.1.4 Capability architecture</a></li><li><a href="#h-3-1-5">3.1.5 Level 1 and Level 2 capabilities</a></li><li><a href="#h-3-1-6">3.1.6 Level 3 operational capabilities</a></li><li><a href="#h-3-1-7">3.1.7 How the capability views relate</a></li><li><a href="#h-3-1-8">3.1.8 Digital maturity model</a></li><li><a href="#h-3-1-9">3.1.9 Maturity scorecard</a></li><li><a href="#h-3-1-10">3.1.10 End-to-end processes mapped to SAP</a></li><li><a href="#swimlanes">3.1.11 Process swimlanes: which system is in charge of each step</a></li><li><a href="#h-3-1-12">3.1.12 Systems in a manufacturing landscape</a></li><li><a href="#h-3-1-13">3.1.13 SAP as the control centre</a></li></ol></li>
+    <li><a href="#s3-2">3.2 Data context</a></li>
+    <li><a href="#s3-3">3.3 Application context: commands and information flows</a>
+      <ol><li><a href="#flow-pp-mes">3.3.1 SAP PP ↔ MES · production order</a></li><li><a href="#flow-ewm-wms">3.3.2 SAP EWM ↔ WMS / WCS · production supply and warehouse tasks</a></li><li><a href="#flow-pm-cmms">3.3.3 SAP PM ↔ CMMS · maintenance notification and order</a></li><li><a href="#flow-qm-qms">3.3.4 SAP QM ↔ QMS / LIMS · inspection lot and usage decision</a></li><li><a href="#flow-plm-mes">3.3.5 PLM ↔ SAP ↔ MES · new SKU into production</a></li><li><a href="#flow-cross">3.3.6 How the pairings interlock for one production order</a></li></ol></li>
+    <li><a href="#s3-4">3.4 Technical context</a>
+      <ol><li><a href="#s3-1b">3.4.1 OT landscape &amp; shop-floor connectivity</a><ol><li><a href="#ot-arch">3.4.1.1 Common OT architecture</a></li><li><a href="#h-3-4-1-2">3.4.1.2 Why heterogeneity matters</a></li><li><a href="#h-3-4-1-3">3.4.1.3 Fieldbus and industrial Ethernet (L0–L1)</a></li><li><a href="#h-3-4-1-4">3.4.1.4 PLC to edge device: preferred protocols</a></li><li><a href="#h-3-4-1-5">3.4.1.5 The edge device: collect, normalize, contextualize, buffer</a></li><li><a href="#h-3-4-1-6">3.4.1.6 Sparkplug B on MQTT</a></li><li><a href="#h-3-4-1-7">3.4.1.7 Before and after normalization</a></li></ol></li></ol></li>
+    </ol></li>
+  <li><a href="#s4"><span class="n">4</span>Solution Strategy</a></li>
+  <li><a href="#s5"><span class="n">5</span>Building Block View</a>
+    <ol>
+    <li><a href="#s5-4">5.1 Architecture overview · level 1</a></li>
+    <li><a href="#s5-5">5.2 Level 2 views</a>
+      <ol><li><a href="#h-5-2-1">5.2.1 Data platform ingestion view</a></li><li><a href="#h-5-2-2">5.2.2 Data contract view</a></li><li><a href="#h-5-2-3">5.2.3 Data product ownership view</a></li><li><a href="#h-5-2-4">5.2.4 Durable workflow view</a></li><li><a href="#h-5-2-5">5.2.5 AI chatbot view</a></li><li><a href="#h-5-2-6">5.2.6 Machine connectivity view</a></li></ol></li>
+    </ol></li>
+  <li><a href="#s6"><span class="n">6</span>Runtime View</a>
+    <ol>
+    <li><a href="#h-6-1">6.1 New SKU into production (Temporal)</a></li>
+    <li><a href="#h-6-2">6.2 Order confirmation with reliable delivery</a></li>
+    <li><a href="#h-6-3">6.3 Quality hold across platform services (Temporal)</a></li>
+    <li><a href="#h-6-4">6.4 AI chatbot answers a question</a></li>
+    <li><a href="#h-6-5">6.5 Machine data to Gold</a></li>
+    <li><a href="#h-6-6">6.6 CDC from an operation service</a></li>
+    <li><a href="#h-6-7">6.7 Edge offline and replay</a></li>
+    </ol></li>
+  <li><a href="#s7"><span class="n">7</span>Deployment View</a>
+    <ol>
+    <li><a href="#s7-map">7.1 Where each building block runs</a></li>
+    <li><a href="#h-7-2">7.2 AWS reference deployment</a></li>
+    <li><a href="#h-7-3">7.3 Azure reference deployment with Microsoft Fabric</a></li>
+    <li><a href="#s7-platform">7.4 Platform services in detail</a>
+      <ol><li><a href="#s7-nats">7.4.1 NATS JetStream</a></li><li><a href="#s7-otel">7.4.2 OpenTelemetry collectors</a></li><li><a href="#s7-temporal">7.4.3 Temporal</a></li></ol></li>
+    </ol></li>
+  <li><a href="#s8"><span class="n">8</span>Cross-cutting Concepts</a>
+    <ol>
+    <li><a href="#h-8-1">8.1 Authorization and audit</a></li>
+    <li><a href="#h-8-2">8.2 Architecture governance (draft)</a></li>
+    <li><a href="#h-8-3">8.3 Data domain models and ownership</a>
+      <ol><li><a href="#h-8-3-1">8.3.1 Who owns which data object</a></li><li><a href="#h-8-3-2">8.3.2 Resources: equipment, personnel and material</a></li><li><a href="#h-8-3-3">8.3.3 Product definition</a></li><li><a href="#h-8-3-4">8.3.4 Schedule and execution</a></li><li><a href="#h-8-3-5">8.3.5 Quality</a></li><li><a href="#h-8-3-6">8.3.6 Maintenance</a></li><li><a href="#h-8-3-7">8.3.7 Capacity and workforce planning</a></li><li><a href="#h-8-3-8">8.3.8 Telemetry and events</a></li></ol></li>
+    <li><a href="#h-8-4">8.4 Data types and their routing</a></li>
+    <li><a href="#h-8-5">8.5 Data quality, contracts and CDC</a>
+      <ol><li><a href="#h-8-5-1">8.5.1 Ownership rules where the platform overlaps other systems</a></li></ol></li>
+    <li><a href="#h-8-6">8.6 Semantic model and naming</a></li>
+    <li><a href="#h-8-7">8.7 Reliable integration and workflows</a></li>
+    <li><a href="#h-8-8">8.8 AI assistant guardrails</a></li>
+    <li><a href="#h-8-9">8.9 Security zones, identity and observability</a></li>
+    <li><a href="#s8-cicd">8.10 Delivery pipeline, monitoring and roll-back</a>
+      <ol><li><a href="#h-8-10-1">8.10.1 Pipeline overview</a></li><li><a href="#h-8-10-2">8.10.2 Stages and responsibilities</a></li><li><a href="#h-8-10-3">8.10.3 Artifact repository options</a></li><li><a href="#h-8-10-4">8.10.4 The deployment gate</a></li><li><a href="#h-8-10-5">8.10.5 Release on the application layer</a></li><li><a href="#h-8-10-6">8.10.6 Monitoring during and after a release</a></li><li><a href="#h-8-10-7">8.10.7 Roll-back strategy</a></li></ol></li>
+    </ol></li>
+  <li><a href="#s9"><span class="n">9</span>Architecture Decisions</a></li>
+  <li><a href="#s10"><span class="n">10</span>Quality Requirements</a></li>
+  <li><a href="#s11"><span class="n">11</span>Risks &amp; Technical Debt</a></li>
+  <li><a href="#s12"><span class="n">12</span>Glossary</a></li>
+  <li><a href="#refs"><span class="n">↗</span>Sources</a></li>
+</ol>
+</details>
+</nav>
+
+<main>

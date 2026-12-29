@@ -1,0 +1,394 @@
+<section class="arc" id="s5">
+<h2><span class="num">05</span>Building Block View <span class="inf">Inferred</span></h2>
+<p>Two kinds of views describe the platform: the architecture overview (level 1) and focused level-2 views. Select a building block in any of these figures to see where it runs. The link opens its row in <a href="#s7-map">section 7.1</a> and highlights it in the AWS and Azure deployment drawings.</p>
+
+
+
+<h3 id="s5-4"><span class="hn">5.1</span> Architecture overview · level 1</h3>
+<p>The whole platform, read from the bottom up: machines and enterprise systems at the base, consumers at the top. It follows the Application page of the model and adds the recommended items (marked *). The bars on the right apply to every layer. <span style="color:var(--cmd)">Orange</span> arrows are commands and request-reply calls to enterprise systems. <span style="color:var(--fb)">Green dashed</span> arrows are feedback.</p>
+<figure><div class="fig"><div class="svgwrap">
+<svg class="hand" viewBox="0 0 1000 1140" role="img" aria-label="Level 1 architecture: consumers, API gateway, operation services with Temporal, data platform, real-time path, enterprise integration, enterprise systems, edge device, machines, cross-cutting bars">
+  <defs>
+    <marker id="m-ah" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" class="ah"/></marker>
+    <marker id="m-ahc" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" class="ah-c"/></marker>
+    <marker id="m-ahf" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L8,4 L0,8 z" class="ah-f"/></marker>
+  </defs>
+
+  <!-- Consumers -->
+  <rect x="10" y="8" width="800" height="82" rx="8" class="grp"/>
+  <text x="20" y="25" class="t-l">Consumers</text>
+  <rect x="20" y="32" width="120" height="46" rx="4" class="bx bx-b"/><text x="80" y="59" text-anchor="middle" class="t-s">Application FE</text>
+  <rect x="152" y="32" width="120" height="46" rx="4" class="bx bx-b"/><text x="212" y="59" text-anchor="middle" class="t-s">Reporting · Power BI</text>
+  <rect x="284" y="32" width="120" height="46" rx="4" class="bx bx-b"/><text x="344" y="59" text-anchor="middle" class="t-s">AI chatbot</text>
+  <rect x="416" y="32" width="120" height="46" rx="4" class="bx bx-b"/><text x="476" y="59" text-anchor="middle" class="t-s">Mobile / HMI</text>
+  <rect x="548" y="32" width="120" height="46" rx="4" class="bx bx-b"/><text x="608" y="59" text-anchor="middle" class="t-s">Notifications *</text>
+  <rect x="680" y="32" width="120" height="46" rx="4" class="bx bx-a"/><text x="740" y="59" text-anchor="middle" class="t-s">Partner APIs</text>
+
+  <!-- Gateway + identity -->
+  <rect x="20" y="104" width="640" height="30" rx="4" class="bx bx-a"/><use href="#aws-apigw" x="26" y="107" width="24" height="24"/>
+  <text x="340" y="123" text-anchor="middle" class="t-s">API Gateway</text>
+  <rect x="680" y="96" width="120" height="44" rx="4" class="bx bx-a"/>
+  <text x="740" y="115" text-anchor="middle" class="t-s">AuthN &amp; AuthZ</text><text x="740" y="130" text-anchor="middle" class="t-id">Entra ID</text>
+  <line x1="660" y1="119" x2="678" y2="119" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+  <line x1="80" y1="104" x2="80" y2="80" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="212" y1="104" x2="212" y2="80" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="344" y1="104" x2="344" y2="80" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="476" y1="104" x2="476" y2="80" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="608" y1="104" x2="608" y2="80" class="ln" marker-end="url(#m-ah)"/>
+
+  <!-- Application -->
+  <rect x="10" y="150" width="800" height="102" rx="8" class="grp"/>
+  <text x="800" y="166" text-anchor="end" class="t-l">Application · operation services</text>
+  <rect x="20" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="65" y="199" text-anchor="middle" class="t-s">Order planning</text>
+  <rect x="118" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="163" y="199" text-anchor="middle" class="t-s">Shopfloor mgmt</text>
+  <rect x="216" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="261" y="199" text-anchor="middle" class="t-s">Six Sigma</text>
+  <rect x="314" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="359" y="199" text-anchor="middle" class="t-s">Error analytics</text>
+  <rect x="412" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="457" y="199" text-anchor="middle" class="t-s">Lean mgmt</text>
+  <rect x="510" y="172" width="90" height="46" rx="4" class="bx bx-a"/><text x="555" y="199" text-anchor="middle" class="t-s">Tool setter</text>
+  <rect x="608" y="172" width="90" height="46" rx="4" class="bx bx-d"/><text x="653" y="198" text-anchor="middle" class="t-s">MDM</text>
+  <rect x="706" y="172" width="94" height="46" rx="4" class="bx bx-b"/><text x="753" y="198" text-anchor="middle" class="t-s">MCP server</text>
+  <rect x="20" y="224" width="780" height="20" rx="4" class="bx bx-t"/>
+  <text x="410" y="238" text-anchor="middle" class="t-xs" style="fill:var(--ink)">Workflow orchestration · Temporal · PP · ME · WM · MM services · only between the platform's own services</text>
+  <line x1="65" y1="172" x2="65" y2="136" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+  <line x1="163" y1="172" x2="163" y2="136" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+  <line x1="261" y1="172" x2="261" y2="136" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+  <line x1="359" y1="172" x2="359" y2="136" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+  <line x1="800" y1="195" x2="820" y2="195" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+
+  <!-- Data platform -->
+  <rect x="10" y="268" width="500" height="352" rx="8" class="grp"/>
+  <text x="20" y="285" class="t-l">Data platform · medallion lakehouse</text>
+  <rect x="30" y="296" width="460" height="52" rx="4" class="bx bx-gold"/><use href="#aws-redshift" x="36" y="300" width="20" height="20"/>
+  <text x="260" y="316" text-anchor="middle" class="t-m">Gold · data products</text>
+  <text x="260" y="334" text-anchor="middle" class="t-xs">Production planning (planning) · Manufacturing execution (production) · Maintenance (maintenance)</text>
+  <rect x="150" y="356" width="220" height="22" rx="11" class="bx bx-s"/><use href="#aws-glue" x="155" y="359" width="16" height="16"/>
+  <text x="260" y="371" text-anchor="middle" class="t-xs">DQ gate * · Glue jobs</text>
+  <rect x="30" y="388" width="460" height="52" rx="4" class="bx bx-n"/>
+  <text x="260" y="410" text-anchor="middle" class="t-m">Silver</text>
+  <text x="260" y="427" text-anchor="middle" class="t-xs">Cleaned and conformed · owned by the data engineer</text>
+  <rect x="150" y="448" width="220" height="22" rx="11" class="bx bx-s"/><use href="#aws-glue" x="155" y="451" width="16" height="16"/>
+  <text x="260" y="463" text-anchor="middle" class="t-xs">DQ gate * · Glue jobs</text>
+  <rect x="30" y="478" width="460" height="52" rx="4" class="bx bx-s" style="stroke:var(--muted)"/><use href="#aws-s3" x="36" y="482" width="22" height="22"/>
+  <text x="260" y="499" text-anchor="middle" class="t-m">Bronze</text>
+  <text x="260" y="517" text-anchor="middle" class="t-xs">Raw, immutable, replayable · Iceberg on S3</text>
+  <rect x="30" y="548" width="460" height="62" rx="4" class="bx bx-d"/>
+  <text x="260" y="568" text-anchor="middle" class="t-s" style="font-weight:600">Data ingestion</text>
+  <text x="260" y="584" text-anchor="middle" class="t-xs">data-platform jobs · enterprise data only via the API layer</text>
+  <text x="260" y="598" text-anchor="middle" class="t-xs">request-reply from the API layer · CDC from the application layer · real-time aggregates</text>
+  <line x1="60" y1="388" x2="60" y2="350" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="60" y1="478" x2="60" y2="442" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="260" y1="548" x2="260" y2="532" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="260" y1="296" x2="260" y2="247" class="ln" marker-end="url(#m-ah)"/>
+  <text x="266" y="290" class="t-xs">serve (Redshift)</text>
+
+  <!-- extra ingestion: application layer and real-time path -->
+  <path d="M17 252 V572 H28" class="ln" marker-end="url(#m-ah)"/>
+  <text x="24" y="430" transform="rotate(-90 24 430)" text-anchor="middle" class="t-xs" style="fill:var(--n-cyan);font-weight:600">application data · CDC</text>
+  <path d="M540 392 H514 V560 H492" class="ln" marker-end="url(#m-ah)"/>
+  <text x="503" y="470" transform="rotate(-90 503 470)" text-anchor="middle" class="t-xs" style="fill:var(--n-cyan);font-weight:600">real-time aggregates</text>
+
+  <!-- Real-time path (addition) -->
+  <rect x="520" y="268" width="290" height="150" rx="8" class="grp"/>
+  <text x="530" y="285" class="t-l">Real-time path *</text>
+  <rect x="540" y="296" width="250" height="46" rx="4" class="bx bx-d"/>
+  <text x="665" y="316" text-anchor="middle" class="t-s">Stream processing *</text><text x="665" y="331" text-anchor="middle" class="t-id">state · OEE · alerts</text>
+  <rect x="540" y="356" width="250" height="46" rx="4" class="bx bx-d"/>
+  <text x="665" y="381" text-anchor="middle" class="t-s">Time-series store *</text>
+  <line x1="665" y1="342" x2="665" y2="354" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="600" y1="296" x2="600" y2="247" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="790" y1="319" x2="820" y2="319" class="ln" marker-end="url(#m-ah)" marker-start="url(#m-ah)"/>
+
+  <!-- Enterprise integration -->
+  <rect x="520" y="432" width="290" height="208" rx="8" class="grp"/>
+  <text x="530" y="449" class="t-l">Enterprise integration</text>
+  <rect x="540" y="458" width="240" height="62" rx="4" class="bx bx-a"/>
+  <text x="660" y="478" text-anchor="middle" class="t-s" style="font-weight:600">Enterprise API layer</text>
+  <text x="660" y="493" text-anchor="middle" class="t-xs">anti-corruption layer · request-reply</text>
+  <text x="660" y="507" text-anchor="middle" class="t-id">write-back · exceptions</text>
+  <rect x="540" y="532" width="240" height="50" rx="4" class="bx bx-d"/>
+  <text x="660" y="552" text-anchor="middle" class="t-s">CDC replication</text>
+  <text x="660" y="568" text-anchor="middle" class="t-xs">service databases → ingestion</text>
+  <rect x="540" y="592" width="240" height="38" rx="4" class="bx bx-d"/>
+  <text x="660" y="610" text-anchor="middle" class="t-s">Data schema repository</text>
+  <text x="660" y="623" text-anchor="middle" class="t-id">contracts for all producers</text>
+  <line x1="780" y1="470" x2="820" y2="470" class="ln" marker-end="url(#m-ah)"/>
+  <text x="784" y="464" class="t-xs">events</text>
+  <line x1="540" y1="580" x2="492" y2="580" class="ln" marker-end="url(#m-ah)"/>
+  <text x="497" y="574" class="t-xs">CDC</text>
+  <path d="M780 506 H800 V658" class="ln-c" marker-end="url(#m-ahc)" marker-start="url(#m-ahc)"/>
+  <text x="742" y="652" class="t-xs" style="fill:var(--cmd)">request-reply</text>
+
+  <!-- Enterprise systems -->
+  <rect x="10" y="660" width="800" height="110" rx="8" class="grp"/>
+  <text x="20" y="677" class="t-l">Enterprise systems · SAP S/4HANA is the control centre</text>
+  <rect x="20" y="686" width="220" height="70" rx="4" class="bx bx-n" style="stroke-width:2"/>
+  <text x="130" y="708" text-anchor="middle" class="t-m">ERP · SAP S/4HANA</text>
+  <text x="130" y="726" text-anchor="middle" class="t-s">PP · EWM · PM · QM · MM · SD</text>
+  <text x="130" y="743" text-anchor="middle" class="t-xs">system of record</text>
+  <rect x="248" y="686" width="141" height="70" rx="4" class="bx bx-n"/><text x="318.5" y="725" text-anchor="middle" class="t-s">MES</text>
+  <rect x="397" y="686" width="142" height="70" rx="4" class="bx bx-n"/><text x="468" y="725" text-anchor="middle" class="t-s">WMS</text>
+  <rect x="547" y="686" width="141" height="70" rx="4" class="bx bx-n"/><text x="617.5" y="725" text-anchor="middle" class="t-s">PLM</text>
+  <rect x="696" y="686" width="104" height="70" rx="4" class="bx bx-n" style="stroke-dasharray:4 3"/><text x="748" y="719" text-anchor="middle" class="t-s">CMMS / QMS *</text><text x="748" y="735" text-anchor="middle" class="t-xs">if separate</text>
+
+  <!-- Edge / DMZ -->
+  <rect x="10" y="790" width="800" height="150" rx="8" class="dmz"/>
+  <text x="20" y="807" class="t-l" style="fill:var(--cmd)">Plant edge · industrial DMZ (one per site)</text>
+  <rect x="30" y="818" width="560" height="106" rx="4" class="bx bx-t"/>
+  <text x="310" y="838" text-anchor="middle" class="t-s" style="font-weight:600">Edge device · IPC with local DB</text>
+  <rect x="45" y="852" width="170" height="56" rx="4" class="bx bx-n"/><text x="130" y="874" text-anchor="middle" class="t-s">Protocol drivers</text><text x="130" y="890" text-anchor="middle" class="t-xs">Modbus · OPC UA · MQTT · REST</text>
+  <rect x="225" y="852" width="170" height="56" rx="4" class="bx bx-n"/><text x="310" y="874" text-anchor="middle" class="t-s">Local DB &amp; buffer</text><text x="310" y="890" text-anchor="middle" class="t-xs">store-and-forward</text>
+  <rect x="405" y="852" width="170" height="56" rx="4" class="bx bx-n"/><text x="490" y="874" text-anchor="middle" class="t-s">NATS leafnode</text><text x="490" y="890" text-anchor="middle" class="t-xs">outbound to cluster</text>
+  <line x1="215" y1="880" x2="223" y2="880" class="ln" marker-end="url(#m-ah)"/>
+  <line x1="395" y1="880" x2="403" y2="880" class="ln" marker-end="url(#m-ah)"/>
+  <rect x="604" y="818" width="186" height="106" rx="4" class="bx bx-t" style="stroke-dasharray:4 3"/>
+  <text x="697" y="870" text-anchor="middle" class="t-s" style="font-weight:600">MQTT broker *</text>
+  <text x="697" y="887" text-anchor="middle" class="t-s">Sparkplug B</text>
+  <line x1="604" y1="880" x2="577" y2="880" class="ln" marker-end="url(#m-ah)"/>
+  <path d="M490 852 V800 H820" class="ln" marker-end="url(#m-ah)"/>
+  <text x="600" y="797" class="t-xs">telemetry streaming</text>
+
+  <!-- OT -->
+  <rect x="10" y="975" width="800" height="105" rx="8" class="grp"/>
+  <text x="20" y="1072" class="t-l">Shop floor · OT (L1–L2)</text>
+  <rect x="40" y="1000" width="121" height="52" rx="4" class="bx bx-s"/><text x="100" y="1022" text-anchor="middle" class="t-s">Machine A</text><text x="100" y="1038" text-anchor="middle" class="t-xs">processing</text>
+  <rect x="173" y="1000" width="121" height="52" rx="4" class="bx bx-s"/><text x="233" y="1022" text-anchor="middle" class="t-s">Machine B</text><text x="233" y="1038" text-anchor="middle" class="t-xs">assembly</text>
+  <rect x="306" y="1000" width="121" height="52" rx="4" class="bx bx-s"/><text x="366" y="1022" text-anchor="middle" class="t-s">Packing machine</text><text x="366" y="1038" text-anchor="middle" class="t-xs">end of line</text>
+  <rect x="439" y="1000" width="121" height="52" rx="4" class="bx bx-s"/><text x="500" y="1022" text-anchor="middle" class="t-s">Manual input</text><text x="500" y="1038" text-anchor="middle" class="t-xs">RFID · barcode</text>
+  <rect x="580" y="1000" width="210" height="52" rx="4" class="bx bx-s"/><text x="685" y="1022" text-anchor="middle" class="t-s">Smart sensors / IIoT</text><text x="685" y="1038" text-anchor="middle" class="t-xs">native MQTT</text>
+  <line x1="100" y1="1000" x2="100" y2="926" class="ln" marker-end="url(#m-ah)"/><text x="105" y="962" class="t-xs">OPC UA</text>
+  <line x1="233" y1="1000" x2="233" y2="926" class="ln" marker-end="url(#m-ah)"/><text x="238" y="962" class="t-xs">Modbus</text>
+  <line x1="366" y1="1000" x2="366" y2="926" class="ln" marker-end="url(#m-ah)"/><text x="371" y="962" class="t-xs">MQTT / OPC UA</text>
+  <line x1="500" y1="1000" x2="500" y2="926" class="ln" marker-end="url(#m-ah)"/><text x="505" y="962" class="t-xs">REST · USB</text>
+  <line x1="685" y1="1000" x2="685" y2="926" class="ln" marker-end="url(#m-ah)"/><text x="690" y="962" class="t-xs">MQTT</text>
+  <rect x="10" y="1092" width="800" height="36" rx="4" class="bx bx-s"/>
+  <text x="410" y="1114" text-anchor="middle" class="t-s">Fieldbus below the machine controllers (not read directly): PROFINET · EtherNet/IP · Modbus RTU · EtherCAT · IO-Link</text>
+
+  <!-- Cross-cutting bars -->
+  <g>
+    <g class="tipg deplink" data-dep="dep-nats" tabindex="0" role="link" aria-label="Message broker · NATS JetStream · event and telemetry streaming" data-tip="Message broker · NATS JetStream · event and telemetry streaming · click to see where it runs"><title>Message broker · NATS JetStream · event and telemetry streaming</title><rect x="822" y="8" width="26" height="1120" rx="4" class="bx bx-t"/>
+    <text x="835" y="568" transform="rotate(-90 835 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">Message broker · NATS JetStream · event and telemetry streaming</text></g>
+    <g class="tipg deplink" data-dep="dep-schema" tabindex="0" role="link" aria-label="API &amp; data contracts · Buf schema repository" data-tip="API &amp; data contracts · Buf schema repository · click to see where it runs"><title>API &amp; data contracts · Buf schema repository</title><rect x="850" y="8" width="26" height="1120" rx="4" class="bx bx-a"/>
+    <text x="863" y="568" transform="rotate(-90 863 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">API &amp; data contracts · Buf schema repository</text></g>
+    <g class="tipg deplink" data-dep="dep-obs" tabindex="0" role="link" aria-label="Logs · metrics · traces · OpenTelemetry · CloudWatch · Grafana" data-tip="Logs · metrics · traces · OpenTelemetry · CloudWatch · Grafana · click to see where it runs"><title>Logs · metrics · traces · OpenTelemetry · CloudWatch · Grafana</title><rect x="878" y="8" width="26" height="1120" rx="4" class="bx bx-t"/><use href="#aws-cloudwatch" x="881" y="14" width="20" height="20"/>
+    <text x="891" y="568" transform="rotate(-90 891 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">Logs · metrics · traces · OpenTelemetry · CloudWatch · Grafana</text></g>
+    <g class="tipg deplink" data-dep="dep-catalog" tabindex="0" role="link" aria-label="Catalog &amp; lineage · Glue Data Catalog" data-tip="Catalog &amp; lineage · Glue Data Catalog · click to see where it runs"><title>Catalog &amp; lineage · Glue Data Catalog</title><rect x="906" y="8" width="26" height="1120" rx="4" class="bx bx-d"/><use href="#aws-gluecat" x="909" y="14" width="20" height="20"/>
+    <text x="919" y="568" transform="rotate(-90 919 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">Catalog &amp; lineage · Glue Data Catalog</text></g>
+    <g class="tipg deplink" data-dep="dep-security" tabindex="0" role="link" aria-label="Security · Entra ID · IAM · secrets · zones" data-tip="Security · Entra ID · IAM · secrets · zones · click to see where it runs"><title>Security · Entra ID · IAM · secrets · zones</title><rect x="934" y="8" width="26" height="1120" rx="4" class="bx bx-t"/><use href="#aws-iam" x="937" y="14" width="20" height="20"/>
+    <text x="947" y="568" transform="rotate(-90 947 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">Security · Entra ID · IAM · secrets · zones</text></g>
+    <g class="tipg deplink" data-dep="dep-runtime" tabindex="0" role="link" aria-label="Runtime · AWS ECS · IaC · CI/CD" data-tip="Runtime · AWS ECS · IaC · CI/CD · click to see where it runs"><title>Runtime · AWS ECS · IaC · CI/CD</title><rect x="962" y="8" width="26" height="1120" rx="4" class="bx bx-t"/><use href="#aws-ecs" x="965" y="14" width="20" height="20"/>
+    <text x="975" y="568" transform="rotate(-90 975 568)" text-anchor="middle" dominant-baseline="middle" class="t-s">Runtime · AWS ECS · IaC · CI/CD</text></g>
+  </g>
+
+  <!-- click targets: where each block runs (section 7.1) -->
+  <rect class="hit deplink" x="20" y="32" width="120" height="46" rx="4" data-dep="dep-fe" tabindex="0" role="link" aria-label="Application front end: where it runs"><title>Application front end · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="152" y="32" width="120" height="46" rx="4" data-dep="dep-reporting" tabindex="0" role="link" aria-label="Reporting: where it runs"><title>Reporting · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="284" y="32" width="120" height="46" rx="4" data-dep="dep-ai" tabindex="0" role="link" aria-label="AI chatbot: where it runs"><title>AI chatbot · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="416" y="32" width="120" height="46" rx="4" data-dep="dep-fe" tabindex="0" role="link" aria-label="Mobile / HMI: where it runs"><title>Mobile / HMI · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="548" y="32" width="120" height="46" rx="4" data-dep="dep-notify" tabindex="0" role="link" aria-label="Notifications: where it runs"><title>Notifications · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="680" y="32" width="120" height="46" rx="4" data-dep="dep-apim" tabindex="0" role="link" aria-label="Partner APIs: where it runs"><title>Partner APIs · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="20" y="104" width="640" height="30" rx="4" data-dep="dep-apim" tabindex="0" role="link" aria-label="API Gateway: where it runs"><title>API Gateway · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="680" y="96" width="120" height="44" rx="4" data-dep="dep-identity" tabindex="0" role="link" aria-label="Authentication and authorization: where it runs"><title>Authentication and authorization · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="20" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Order planning: where it runs"><title>Order planning · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="118" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Shopfloor mgmt: where it runs"><title>Shopfloor mgmt · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="216" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Six Sigma: where it runs"><title>Six Sigma · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="314" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Error analytics: where it runs"><title>Error analytics · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="412" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Lean mgmt: where it runs"><title>Lean mgmt · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="510" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="Tool setter: where it runs"><title>Tool setter · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="608" y="172" width="90" height="46" rx="4" data-dep="dep-ops" tabindex="0" role="link" aria-label="MDM: where it runs"><title>MDM · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="706" y="172" width="94" height="46" rx="4" data-dep="dep-ai" tabindex="0" role="link" aria-label="MCP server: where it runs"><title>MCP server · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="20" y="224" width="780" height="20" rx="4" data-dep="dep-workflow" tabindex="0" role="link" aria-label="Workflow orchestration: where it runs"><title>Workflow orchestration · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="30" y="296" width="460" height="52" rx="4" data-dep="dep-products" tabindex="0" role="link" aria-label="Gold data products: where it runs"><title>Gold data products · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="34" y="298" width="24" height="24" rx="4" data-dep="dep-serving" tabindex="0" role="link" aria-label="Analytical serving · Redshift: where it runs"><title>Analytical serving · Redshift · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="150" y="356" width="220" height="22" rx="4" data-dep="dep-transform" tabindex="0" role="link" aria-label="Data quality gate: where it runs"><title>Data quality gate · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="30" y="388" width="460" height="52" rx="4" data-dep="dep-lakehouse" tabindex="0" role="link" aria-label="Silver layer: where it runs"><title>Silver layer · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="150" y="448" width="220" height="22" rx="4" data-dep="dep-transform" tabindex="0" role="link" aria-label="Data quality gate: where it runs"><title>Data quality gate · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="30" y="478" width="460" height="52" rx="4" data-dep="dep-lakehouse" tabindex="0" role="link" aria-label="Bronze layer: where it runs"><title>Bronze layer · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="30" y="548" width="460" height="62" rx="4" data-dep="dep-ingest" tabindex="0" role="link" aria-label="Data ingestion: where it runs"><title>Data ingestion · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="540" y="296" width="250" height="46" rx="4" data-dep="dep-realtime" tabindex="0" role="link" aria-label="Stream processing: where it runs"><title>Stream processing · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="540" y="356" width="250" height="46" rx="4" data-dep="dep-realtime" tabindex="0" role="link" aria-label="Time-series store: where it runs"><title>Time-series store · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="540" y="458" width="240" height="62" rx="4" data-dep="dep-eal" tabindex="0" role="link" aria-label="Enterprise API layer: where it runs"><title>Enterprise API layer · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="540" y="532" width="240" height="50" rx="4" data-dep="dep-cdc" tabindex="0" role="link" aria-label="CDC replication: where it runs"><title>CDC replication · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="540" y="592" width="240" height="38" rx="4" data-dep="dep-schema" tabindex="0" role="link" aria-label="Data schema repository: where it runs"><title>Data schema repository · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="30" y="818" width="560" height="106" rx="4" data-dep="dep-edge" tabindex="0" role="link" aria-label="Edge device: where it runs"><title>Edge device · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="45" y="852" width="170" height="56" rx="4" data-dep="dep-edge" tabindex="0" role="link" aria-label="Protocol drivers: where it runs"><title>Protocol drivers · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="225" y="852" width="170" height="56" rx="4" data-dep="dep-edge" tabindex="0" role="link" aria-label="Local DB and buffer: where it runs"><title>Local DB and buffer · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="405" y="852" width="170" height="56" rx="4" data-dep="dep-nats" tabindex="0" role="link" aria-label="NATS leafnode: where it runs"><title>NATS leafnode · click to see where it runs</title></rect>
+  <rect class="hit deplink" x="604" y="818" width="186" height="106" rx="4" data-dep="dep-mqtt" tabindex="0" role="link" aria-label="MQTT broker: where it runs"><title>MQTT broker · click to see where it runs</title></rect>
+</svg></div></div>
+<figcaption><b>Figure 20.</b> Level-1 architecture based on the Application page of the model. It shows the enterprise API layer (anti-corruption layer), the ingestion paths into the data platform (request-reply from the enterprise API layer, CDC from the application layer, and aggregates from the real-time path), department-owned Gold data products, the MCP server for the AI chatbot, Temporal between the platform's own services, and the edge device with a NATS leafnode. Items marked * are recommended additions. AWS services carry their official icons<sup class="ref"><a href="#ref-r38">R38</a></sup>.</figcaption></figure>
+
+<h3 id="s5-5"><span class="hn">5.2</span> Level 2 views</h3>
+<h4 id="h-5-2-1"><span class="hn">5.2.1</span> <span class="tag d">Data</span> Data platform ingestion view</h4>
+<figure data-depmap='{"ACL": "dep-eal", "BRK": "dep-nats", "OPS": "dep-ops", "ING": "dep-ingest", "DP": "dep-lakehouse", "RT": "dep-realtime", "MD": "dep-edge"}'><div class="fig"><pre class="mermaid">
+flowchart TB
+  subgraph ENTP["Enterprise platforms"]
+    ERP["ERP · SAP"]
+    MES["MES"]
+    WMS["WMS"]
+    PLM["PLM"]
+  end
+  subgraph SHOP["Shop floor"]
+    MD["Machine data via edge device"]
+  end
+  subgraph APPX["Application"]
+    OPS["Operation services and MDM"]
+  end
+  ACL["Enterprise API layer · anti-corruption layer"]
+  BRK["Message broker · NATS"]
+  ING["Data platform ingestion jobs"]
+  DP["Data platform · lakehouse"]
+  ENTP -- "request-reply" --- ACL
+  ACL -- "event streaming" --> BRK
+  MD -- "telemetry streaming" --> BRK
+  BRK -- "consume" --> OPS
+  OPS -- "DB CDC replication" --> ING
+  ACL -- "request-reply" --> ING
+  RT["Real-time path · time-series store *"] -- "aggregates, batch export" --> ING
+  BRK -- "consume" --> RT
+  ING --> DP
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class ERP c_sap
+  class MES,WMS,PLM c_l3
+  class MD,BRK c_ot
+  class OPS,ACL,ING,DP,RT c_plat
+  style ENTP fill:#3b82f614,stroke:#3b82f6,stroke-width:1.5px
+  style SHOP fill:#f59e0b14,stroke:#f59e0b,stroke-width:1.5px
+  style APPX fill:#3b82f614,stroke:#3b82f6,stroke-width:1.5px
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 21.</b> Three ingestion paths into the data platform: request-reply through the anti-corruption layer, database CDC from the application layer (operation services and MDM), and aggregates exported in batches from the real-time path. Event and telemetry streams on the broker serve the operation services and the real-time path and are not streamed into the data platform directly.</figcaption></figure>
+
+<h4 id="h-5-2-2"><span class="hn">5.2.2</span> <span class="tag d">Data</span> Data contract view</h4>
+<figure data-depmap='{"SR": "dep-schema", "ING": "dep-ingest", "ACL": "dep-eal", "EDGE": "dep-edge", "OPS": "dep-ops"}'><div class="fig narrow"><pre class="mermaid">
+flowchart LR
+  SR["Data schema repository · Buf"] --> ING["Data platform ingestion jobs"]
+  SR --> ACL["Enterprise API layer"]
+  SR --> EDGE["Edge devices"]
+  SR --> OPS["Operation services"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class SR,ING,ACL,OPS c_plat
+  class EDGE c_ot
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 21a.</b> One schema repository is the source of contracts for every producer and consumer.</figcaption></figure>
+
+<h4 id="h-5-2-3"><span class="hn">5.2.3</span> <span class="tag d">Data</span> Data product ownership view</h4>
+<figure data-depmap='{"B1": "dep-lakehouse", "S1": "dep-lakehouse", "G1": "dep-products", "G2": "dep-products", "G3": "dep-products"}'><div class="fig"><pre class="mermaid">
+flowchart LR
+  subgraph BRZ["Bronze"]
+    B1["Raw source data"]
+  end
+  subgraph SLV["Silver"]
+    S1["Cleaned, conformed data"]
+  end
+  subgraph GLD["Gold · data products"]
+    G1["Production planning data"]
+    G2["Manufacturing execution data"]
+    G3["Maintenance management data"]
+  end
+  B1 --> S1
+  S1 --> G1
+  S1 --> G2
+  S1 --> G3
+  DE["Data engineer"] -. "owns" .-> BRZ
+  DE -. "owns" .-> SLV
+  PD["Planning department"] -. "owns" .-> G1
+  PR["Production department"] -. "owns" .-> G2
+  MD["Maintenance department"] -. "owns" .-> G3
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class B1,S1 c_plat
+  class G1,G2,G3 c_def
+  class DE,PD,PR,MD c_ppl
+  style BRZ fill:#14b8a614,stroke:#14b8a6,stroke-width:1.5px
+  style SLV fill:#14b8a614,stroke:#14b8a6,stroke-width:1.5px
+  style GLD fill:#14b8a614,stroke:#14b8a6,stroke-width:1.5px
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 21b.</b> Departments own their Gold data products. The data engineer owns Bronze and Silver.</figcaption></figure>
+
+<h4 id="h-5-2-4"><span class="hn">5.2.4</span> <span class="tag a">Application</span> Durable workflow view</h4>
+<figure data-depmap='{"EVT": "dep-nats", "WF": "dep-workflow", "PP": "dep-ops", "ME": "dep-ops", "WM": "dep-ops", "MM": "dep-ops", "ACL": "dep-eal"}'><div class="fig"><pre class="mermaid">
+flowchart TB
+  EVT["Business events on the broker"] -- "workflow trigger" --> WF["Workflow orchestrator · Temporal"]
+  WF --- PP["PP service · production planning"]
+  WF --- ME["ME service · manufacturing execution"]
+  WF --- WM["WM service · warehouse"]
+  WF --- MM["MM service · material"]
+  ME -- "workflow trigger" --> WF
+  PP --> ACL["Enterprise API layer"]
+  ME --> ACL
+  WM --> ACL
+  MM --> ACL
+  ACL --- ENT["ERP, MES, PLM, WMS"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class EVT c_ot
+  class WF,PP,ME,WM,MM,ACL c_plat
+  class ENT c_l3
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 22.</b> Temporal coordinates the platform's own services. Those services reach enterprise systems only through the enterprise API layer.</figcaption></figure>
+
+<h4 id="h-5-2-5"><span class="hn">5.2.5</span> <span class="tag a">Application</span> AI chatbot view</h4>
+<figure data-depmap='{"R": "dep-ai", "MCP": "dep-ai", "PD": "dep-ai", "LLM": "dep-ai", "DP": "dep-serving"}'><div class="fig"><pre class="mermaid">
+flowchart LR
+  U["User prompt"] --> R["Retrieval"]
+  R -- "look up" --> MCP["MCP server"]
+  MCP -- "query" --- DP["Data platform"]
+  MCP -- "data context" --> R
+  R --> PD["Prompt plus data"]
+  PD --> LLM["LLM"]
+  LLM --> RESP["Response"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class U c_ppl
+  class R,MCP,DP,PD,LLM,RESP c_plat
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 22a.</b> Retrieval-augmented answers. The chatbot reads data only through the MCP server<sup class="ref"><a href="#ref-r23">R23</a></sup>.</figcaption></figure>
+
+<h4 id="h-5-2-6"><span class="hn">5.2.6</span> <span class="tag t">Technology</span> Machine connectivity view</h4>
+<figure data-depmap='{"ED": "dep-edge", "BR": "dep-nats"}'><div class="fig"><pre class="mermaid">
+flowchart LR
+  MA["Machine A"] -- "OPC UA" --- ED["Edge device · IPC with local DB"]
+  MB["Machine B"] -- "Modbus" --- ED
+  PK["Packing machine"] -- "MQTT" --- ED
+  MI["Manual input · RFID, barcode"] -- "REST" --- ED
+  REQ["Must support Modbus, OPC UA, MQTT, REST API client"] -.- ED
+  ED -- "NATS leafnode, outbound" --> BR["Message broker · NATS cluster"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class MA,ED,MB,PK,MI,REQ,BR c_ot
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 23.</b> Machine connectivity from the model, with neutral machine names.</figcaption></figure>
+</section>
+
+<!-- ============================ 6 ============================ -->

@@ -1,0 +1,80 @@
+
+
+<!-- ============================ 1 ============================ -->
+<section class="arc" id="s1">
+<h2><span class="num">01</span>Introduction &amp; Goals</h2>
+
+<h3 id="s1-1"><span class="hn">1.1</span> Purpose</h3>
+<p>Use this architecture as a compass, not a blueprint. It covers the whole enterprise architecture of a digital manufacturing programme: business capabilities and their digital maturity, the data domains, the application views, and a reference deployment on AWS. Each project picks a site, a set of capabilities to raise in maturity, and a vendor landscape. It keeps the capabilities stable and chooses products that fit. SAP S/4HANA stays the system of record and the control centre.</p>
+
+<div class="callout">
+<h4>What this version is based on</h4>
+<p>This document follows the <b>enterprise-architecture</b> draw.io model, which has five pages: Business, Data, Application, Technology and a draft governance page. It replaces the earlier single-page diagram.</p>
+<ul class="changes">
+  <li><b>Business</b>A 6-level digital maturity model, a capability map with Plan, Source, Make, Deliver and Return columns, level 1–3 capabilities with maturity descriptions, a scorecard and the plant value stream.</li>
+  <li><b>Data</b>Five domain data models and a view of where each data type goes.</li>
+  <li><b>Application</b>Ingestion through an enterprise API layer (anti-corruption layer) and CDC, event and telemetry streaming for the operation services, data contracts, machine connectivity, durable workflows, data products and the AI chatbot.</li>
+  <li><b>Technology</b>An AWS reference deployment on ECS with an S3/Iceberg/Glue/Redshift data platform, Entra ID, and a NATS leafnode at the edge.</li>
+  <li><b>Governance</b>The draft page: roles, processes and controls, compliance, policies and repositories.</li>
+  <li><b class="fix">Additions</b>Kept from the earlier review and tagged <span class="inf">Inferred</span>: a real-time path with a time-series store, data-quality gates, notifications, Sparkplug B at the edge, and the PM↔CMMS and QM↔QMS pairings.</li>
+</ul>
+</div>
+
+<h3 id="s1-2"><span class="hn">1.2</span> Goals <span class="tag b">B</span><span class="tag d">D</span><span class="tag a">A</span><span class="tag t">T</span></h3>
+<p>The model names three business goals: <b>operational efficiency</b> (optimize cost, visibility, prediction), <b>quality control and waste removal</b>, and <b>agility</b> through fast, data-driven decisions. The table adds how each one is measured.</p>
+<div class="tbl"><table class="mid">
+<thead><tr><th>Layer</th><th>Goal</th><th>Measured by <span class="inf">Inferred</span></th></tr></thead>
+<tbody>
+<tr><td><span class="tag b">Business</span></td><td><b>Operational efficiency.</b> Optimize cost, make operations visible, and move from reactive to predictive.</td><td>OEE<sup class="ref"><a href="#ref-r15">R15</a></sup> up by line and shift; unplanned downtime down; planning effort per order down</td></tr>
+<tr><td><span class="tag b">Business</span></td><td><b>Quality control and waste removal.</b> Find defects early and remove waste in material, time and motion.</td><td>First-pass yield, scrap and rework rate, cost of poor quality</td></tr>
+<tr><td><span class="tag b">Business</span></td><td><b>Agility.</b> Fast, data-driven decisions, from new SKUs to changes in demand.</td><td>Time to introduce a new SKU; decision latency from event to action</td></tr>
+<tr><td><span class="tag b">Business</span></td><td><b>Raise digital maturity</b> of the targeted capabilities, as assessed on the 6-level model.</td><td>Average maturity per domain against target (e.g. Maintenance from 1.6 to 5 of 6)</td></tr>
+<tr><td><span class="tag d">Data</span></td><td>Trusted data products with clear owners, contracts and lineage.</td><td>Every Gold data product has a business owner and a published schema</td></tr>
+<tr><td><span class="tag a">Application</span></td><td>Loosely coupled services behind an anti-corruption layer, so enterprise systems can change without breaking apps.</td><td>Replacing an enterprise system changes only its adapter</td></tr>
+<tr><td><span class="tag t">Technology</span></td><td>Managed, secure, observable cloud runtime, with plants that keep working when the WAN is down.</td><td>24 h edge autonomy; all services traced; no inbound connections into OT</td></tr>
+</tbody></table></div>
+
+<h3 id="s1-3"><span class="hn">1.3</span> Stakeholders</h3>
+<figure><div class="fig"><pre class="mermaid">
+mindmap
+  root((Stakeholders))
+    Business
+      Plant manager
+      Planning department
+      Production department
+      Operator
+    Quality and Maintenance
+      Quality engineer
+      Maintenance department
+      Technician
+    Supply chain
+      Warehouse lead
+      Logistics planner
+      Purchasing
+    IT and governance
+      Architecture board
+      SAP CoE
+      Data engineer
+      OT engineer
+      IT security
+</pre></div>
+<figcaption><b>Figure 1.</b> Stakeholder groups. The architecture board, in-house and external engineers, and business leaders come from the governance page of the model.</figcaption></figure>
+
+<div class="tbl"><table class="mid">
+<thead><tr><th>Stakeholder</th><th>Expectation</th></tr></thead>
+<tbody>
+<tr><td>Plant manager</td><td>Efficiency, quality and cost by line. A clear maturity roadmap and progress against it.</td></tr>
+<tr><td>Planning department</td><td>Demand, capacity and master planning supported by data. Owns the Production Planning data product.</td></tr>
+<tr><td>Production department</td><td>Work orders, instructions and material at the work centre on time. Owns the Manufacturing Execution data product.</td></tr>
+<tr><td>Maintenance department</td><td>Predictive maintenance and fast repair. Owns the Maintenance Management data product.</td></tr>
+<tr><td>Quality engineer</td><td>Inspection results linked to process data and batches. SPC and complaint handling.</td></tr>
+<tr><td>Warehouse and logistics</td><td>Accurate production supply, goods receipt and dispatch, and transport planning.</td></tr>
+<tr><td>Architecture board</td><td>Decisions recorded as ADRs, an approved tech stack, and enforced standards.</td></tr>
+<tr><td>SAP CoE</td><td>Clean postings through released interfaces. No modifications.</td></tr>
+<tr><td>Data engineer</td><td>Owns the Bronze and Silver tiers, ingestion and data contracts.</td></tr>
+<tr><td>OT engineer</td><td>No impact on machines, outbound-only connections, controlled change.</td></tr>
+<tr><td>IT security</td><td>Single sign-on with Entra ID, secrets management, zones and audit trails.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================ 2 ============================ -->

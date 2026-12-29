@@ -1,0 +1,39 @@
+<section class="arc" id="s10">
+<h2><span class="num">10</span>Quality Requirements <span class="inf">Inferred</span></h2>
+<figure><div class="fig"><pre class="mermaid">
+mindmap
+  root((Quality))
+    Reliability
+      Zero lost confirmations
+      Edge autonomy 24 hours
+    Performance
+      Dashboards near real time
+      New SKU work order to work centre in minutes
+    Security
+      No inbound traffic into OT
+      Entra ID everywhere
+    Maintainability
+      Replace an enterprise system by its adapter
+      Contract checks in CI
+    Trustworthy AI
+      Answers grounded in data
+      Permissions respected
+    Maturity
+      Domains reach target level
+</pre></div><figcaption><b>Figure 33.</b> Quality tree.</figcaption></figure>
+<div class="tbl"><table class="wide">
+<thead><tr><th>ID</th><th>Quality</th><th>Scenario</th><th>Measure</th></tr></thead>
+<tbody>
+<tr><td>Q1</td><td>Reliability</td><td>SAP is down for 4 hours during production.</td><td>Zero lost or duplicated confirmations afterwards</td></tr>
+<tr><td>Q2</td><td>Reliability</td><td>The WAN to a plant fails for 24 hours.</td><td>No data loss after leafnode replay</td></tr>
+<tr><td>Q3</td><td>Performance</td><td>A new SKU's work order is released in SAP.</td><td>Material retrieval instructed and work distributed within 5 minutes</td></tr>
+<tr><td>Q4</td><td>Performance</td><td>A supervisor opens the supply chain KPI dashboard.</td><td>Data no older than 15 minutes (maturity level 4)</td></tr>
+<tr><td>Q5</td><td>Trustworthy AI</td><td>A user asks the chatbot about yesterday's downtime.</td><td>Answer cites data products. No data outside the user's permissions.</td></tr>
+<tr><td>Q6</td><td>Maintainability</td><td>The plant replaces its WMS vendor.</td><td>Only the WMS adapter changes</td></tr>
+<tr><td>Q7</td><td>Security</td><td>A penetration test from the internet targets services.</td><td>Only CloudFront and API Gateway reachable; no route into OT</td></tr>
+<tr><td>Q8</td><td>Maturity</td><td>Annual maturity assessment.</td><td>Each domain closes its gap to the target level (sample average 2.4 of 6)</td></tr>
+<tr><td>Q9</td><td>Recoverability</td><td>A faulty release passes the gate and raises an alert in the bake period.</td><td>The previous version runs again within 10 minutes, with no lost messages or orders</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================ 11 ============================ -->

@@ -1,0 +1,138 @@
+
+
+</main>
+</div>
+
+<div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-labelledby="lb-ttl">
+  <div class="lb-bar">
+    <span class="ttl" id="lb-ttl">Diagram</span>
+    <button type="button" id="lb-out" aria-label="Zoom out">−</button>
+    <button type="button" id="lb-fit">Fit</button>
+    <button type="button" id="lb-in" aria-label="Zoom in">+</button>
+    <button type="button" id="lb-close" class="close">Close ✕</button>
+  </div>
+  <div class="lb-body" id="lb-body"></div>
+</div>
+
+<script>
+(function(){
+  var lb=document.getElementById("lb"), body=document.getElementById("lb-body"), ttl=document.getElementById("lb-ttl");
+  var cur=null, base=0, zoom=1, lastBtn=null;
+  function natW(svg){
+    var vb=svg.viewBox && svg.viewBox.baseVal; if(vb && vb.width) return vb.width;
+    var r=svg.getBoundingClientRect(); return r.width||800;
+  }
+  function apply(){ if(cur){ cur.style.width=Math.round(base*zoom)+"px"; } }
+  function open(fig,btn){
+    var svg=fig.querySelector("svg"); if(!svg) return;
+    lastBtn=btn;
+    cur=svg.cloneNode(true);
+    cur.removeAttribute("width"); cur.removeAttribute("height");
+    cur.style.maxWidth="none"; cur.style.height="auto";
+    body.innerHTML=""; body.appendChild(cur);
+    var cap=fig.parentNode.querySelector("figcaption");
+    ttl.textContent=cap ? cap.textContent.split(".")[0] + "." : "Diagram";
+    lb.hidden=false; document.body.style.overflow="hidden";
+    var fitW=body.clientWidth-34;
+    base=Math.max(fitW, natW(svg)); zoom=1; apply();
+    document.getElementById("lb-close").focus();
+  }
+  function close(){ lb.hidden=true; body.innerHTML=""; cur=null; document.body.style.overflow=""; if(lastBtn) lastBtn.focus(); }
+  document.getElementById("lb-close").addEventListener("click",close);
+  document.getElementById("lb-in").addEventListener("click",function(){zoom=Math.min(zoom*1.25,5);apply();});
+  document.getElementById("lb-out").addEventListener("click",function(){zoom=Math.max(zoom/1.25,.2);apply();});
+  document.getElementById("lb-fit").addEventListener("click",function(){ if(!cur) return; zoom=(body.clientWidth-34)/base; apply(); });
+  document.addEventListener("keydown",function(e){ if(!lb.hidden && e.key==="Escape") close(); });
+  document.querySelectorAll(".fig").forEach(function(fig){
+    var b=document.createElement("button");
+    b.type="button"; b.className="xbtn"; b.textContent="⤢ Expand";
+    b.setAttribute("aria-label","Expand diagram");
+    b.addEventListener("click",function(){open(fig,b);});
+    fig.appendChild(b);
+  });
+})();
+</script>
+<div class="tipbox" id="tipbox" hidden role="tooltip"></div>
+<script>
+(function(){
+  var OWN={"SITE": "sap", "AREA": "plat", "WORK_CENTER": "sap", "WORK_UNIT": "plat", "EQUIPMENT_CLASS": "plat", "EQUIPMENT_PROPERTY": "scada", "INTEGRATION_INTERFACE": "plat", "PERSONNEL_CLASS": "plat", "PERSON": "hr", "QUALIFICATION_RESULT": "plat", "QUALIFICATION_TEST": "plat", "MATERIAL_CLASS": "sap", "MATERIAL_DEFINITION": "sap", "MATERIAL_LOT": "sap", "MATERIAL_SUBLOT": "mes", "PRODUCT_DEFINITION": "sap", "PRODUCT_SEGMENT": "sap", "MATERIAL_SPECIFICATION": "sap", "EQUIPMENT_SPECIFICATION": "plat", "PERSONNEL_SPECIFICATION": "plat", "PARAMETER_SPECIFICATION": "plat", "WORK_MASTER": "plat", "OPERATIONS_REQUEST": "sap", "JOB_ORDER": "mes", "JOB_RESPONSE": "mes", "STATE_CHANGE": "mes", "MATERIAL_ACTUAL": "mes", "TEST_SPECIFICATION": "sap", "INSPECTION_LOT": "sap", "TEST_RESULT": "sap*", "USAGE_DECISION": "sap", "QUALITY_NOTIFICATION": "sap", "QUALITY_HOLD": "sep", "PHYSICAL_ASSET": "sap", "MAINTENANCE_PLAN": "sap", "MEASUREMENT_DOCUMENT": "sap", "CONDITION_ALERT": "plat", "MAINTENANCE_NOTIFICATION": "sap", "MAINTENANCE_ORDER": "sap", "MAINTENANCE_CONFIRMATION": "sap*", "PLANNED_ORDER": "sap", "CAPACITY_REQUIREMENT": "sap", "CAPACITY_SCENARIO": "plat", "SUBCONTRACTING_PROPOSAL": "plat", "SHIFT_SCHEDULE": "plat", "SHIFT_ASSIGNMENT": "plat", "TELEMETRY_SAMPLE": "scada", "DOWNTIME_EVENT": "mes", "DOWNTIME_REASON": "mes", "PRODUCTION_OUTPUT_EVENT": "mes"};
+  var COL={sap:"--la",plm:"--lt",mes:"--n-mag",sep:"--n-amb",scada:"--n-ora",plat:"--ld",hr:"--muted"};
+  function paint(svg){
+    if(svg.__own) return; var hit=0;
+    svg.querySelectorAll("text, span, div, p").forEach(function(t){
+      if(t.children.length && t.tagName!=="text") return;
+      var name=(t.textContent||"").trim(); var o=OWN[name]; if(!o) return;
+      var g=t.closest('g[id*="entity-"]')||t.closest("g.node");
+      if(!g){ g=t.closest("g"); if(g && g.parentNode && g.parentNode.closest) g=g.parentNode.closest("g")||g; }
+      if(!g || g.__own) return; g.__own=1; hit++;
+      var k=o.replace("*",""), v="var("+COL[k]+")";
+      t.style.setProperty("fill","var(--ink)","important"); t.style.setProperty("color","var(--ink)","important"); t.style.setProperty("font-weight","600","important");
+      g.querySelectorAll("rect, path, polygon").forEach(function(s){
+        if(s.closest("foreignObject")) return;
+        s.style.setProperty("fill","color-mix(in srgb,"+v+" 30%,var(--surface))","important");
+        s.style.setProperty("stroke",o.indexOf("*")>0?"var(--n-amb)":v,"important");
+        s.style.setProperty("stroke-width","2px","important");
+        if(o.indexOf("*")>0) s.style.setProperty("stroke-dasharray","6 3","important");
+      });
+    });
+    if(hit) svg.__own=1;
+  }
+  function scan(){ document.querySelectorAll(".ownfig svg").forEach(paint); }
+  scan(); new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<script>
+(function(){
+  var tb=document.getElementById("tipbox");
+  function show(el,x,y){ tb.textContent=el.getAttribute("data-tip"); tb.hidden=false; place(x,y); }
+  function place(x,y){ var w=tb.offsetWidth,h=tb.offsetHeight; var nx=Math.min(x+14,innerWidth-w-8), ny=y+16; if(ny+h>innerHeight-8) ny=y-h-12; tb.style.left=Math.max(8,nx)+"px"; tb.style.top=Math.max(8,ny)+"px"; }
+  function hide(){ tb.hidden=true; }
+  document.addEventListener("mouseover",function(e){ var g=e.target.closest&&e.target.closest("[data-tip]"); if(g) show(g,e.clientX,e.clientY); });
+  document.addEventListener("mousemove",function(e){ if(!tb.hidden) place(e.clientX,e.clientY); });
+  document.addEventListener("mouseout",function(e){ var g=e.target.closest&&e.target.closest("[data-tip]"); if(g && !(e.relatedTarget && g.contains(e.relatedTarget))) hide(); });
+  document.addEventListener("focusin",function(e){ var g=e.target.closest&&e.target.closest("[data-tip]"); if(g){ var r=g.getBoundingClientRect(); show(g,r.left,r.top+40);} });
+  document.addEventListener("focusout",hide);
+  document.addEventListener("click",function(e){ var g=e.target.closest&&e.target.closest("[data-tip]"); if(g){ show(g,e.clientX,e.clientY); } });
+})();
+</script>
+<script>
+(function(){
+  var originY=null;
+  function tag(){
+    document.querySelectorAll("figure[data-depmap]").forEach(function(f){
+      var m; try{ m=JSON.parse(f.getAttribute("data-depmap")); }catch(e){ return; }
+      f.querySelectorAll("svg g.node").forEach(function(g){
+        if(g.getAttribute("data-dep")) return;
+        var mm=(g.id||"").match(/^flowchart-(.+)-\d+$/); var key=g.getAttribute("data-id")||(mm&&mm[1]);
+        if(key && m[key]){ g.setAttribute("data-dep",m[key]); g.classList.add("deplink"); g.setAttribute("tabindex","0"); g.setAttribute("role","link"); }
+      });
+    });
+  }
+  tag(); new MutationObserver(tag).observe(document.body,{childList:true,subtree:true});
+  function go(dep){
+    var id=(dep||"").split(/\s+/)[0]; var row=document.getElementById(id); if(!row) return;
+    originY=window.scrollY;
+    var lb=document.getElementById("lb"); if(lb && !lb.hidden){ var c=document.getElementById("lb-close"); if(c) c.click(); }
+    document.querySelectorAll("tr.dep-on").forEach(function(r){ r.classList.remove("dep-on","dep-flash"); });
+    row.classList.add("dep-on"); void row.offsetWidth; row.classList.add("dep-flash");
+    row.scrollIntoView({behavior:"smooth",block:"center"});
+    try{ history.replaceState(null,"","#"+id); }catch(e){}
+    document.querySelectorAll('#s7 figure [data-dep~="'+id+'"]').forEach(function(el){
+      el.classList.remove("dep-glow"); void el.getBoundingClientRect(); el.classList.add("dep-glow");
+      setTimeout(function(){ el.classList.remove("dep-glow"); },3300);
+    });
+  }
+  document.addEventListener("click",function(e){
+    var b=e.target.closest&&e.target.closest("a.depback");
+    if(b){ e.preventDefault(); if(originY!==null) window.scrollTo({top:originY,behavior:"smooth"}); return; }
+    var t=e.target.closest&&e.target.closest("[data-dep]");
+    if(t && !t.closest("#s7")){ e.preventDefault(); go(t.getAttribute("data-dep")); }
+  });
+  document.addEventListener("keydown",function(e){
+    if(e.key!=="Enter" && e.key!==" ") return;
+    var t=e.target.closest&&e.target.closest("[data-dep]");
+    if(t && !t.closest("#s7")){ e.preventDefault(); go(t.getAttribute("data-dep")); }
+  });
+})();
+</script>
+<script>try{if(window.innerWidth<1100){var d=document.querySelector("nav.toc details");if(d)d.removeAttribute("open");}}catch(e){}</script>

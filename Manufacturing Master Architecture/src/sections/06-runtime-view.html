@@ -1,0 +1,245 @@
+<section class="arc" id="s6">
+<h2><span class="num">06</span>Runtime View <span class="inf">Inferred</span></h2>
+<p>Scenarios are ordered from business to technology. The enterprise-only flows in <a href="#s3-3">section 3.3</a> show the same processes without the platform.</p>
+
+<h3 id="h-6-1"><span class="hn">6.1</span> New SKU into production (Temporal) <span class="tag b">B</span></h3>
+<p>SAP still sends the work order to MES and requests staging from EWM, as in <a href="#flow-plm-mes">section 3.3.5</a>. The workflow adds what no single enterprise system does: it makes sure everything is ready before work starts and follows up until the first good parts are confirmed.</p>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(20,184,166,0.13)
+  participant ACL as Enterprise API layer
+  end
+  box rgba(245,158,11,0.13)
+  participant N as NATS broker
+  end
+  box rgba(20,184,166,0.13)
+  participant WF as Temporal workflow
+  end
+  box rgba(20,184,166,0.13)
+  participant PPS as PP service
+  end
+  box rgba(20,184,166,0.13)
+  participant MES as ME service
+  end
+  box rgba(20,184,166,0.13)
+  participant WMS as WM service
+  end
+  ACL->>N: event, work order released for new SKU
+  N->>WF: workflow trigger
+  WF->>PPS: check capacity and plan readiness
+  WF->>MES: prepare work instructions
+  MES->>ACL: fetch specs and BOM revision from PLM
+  MES->>ACL: publish work instructions to MES
+  WF->>WMS: follow staging for the work order
+  ACL-->>WMS: EWM event, material staged
+  WF->>WF: wait for first confirmation event, with timeout
+  ACL-->>MES: MES confirmation observed in SAP
+  MES-->>WF: signal, production started
+  WF->>PPS: mark SKU introduction complete
+</pre></div><figcaption><b>Figure 24.</b> The new-SKU scenario from the model. Temporal coordinates the PP, ME and WM services and is started by a business event on the broker. The workflow never dispatches work orders or posts confirmations itself; SAP and MES keep those roles.</figcaption></figure>
+
+<h3 id="h-6-2"><span class="hn">6.2</span> Order confirmation with reliable delivery <span class="tag b">B</span></h3>
+<p>This applies only where the platform mediates between the shop floor and SAP, for example a plant without MES. Where MES posts to SAP directly (the default, <a href="#flow-pp-mes">section 3.3.1</a>), the platform only reads the confirmation events and posts nothing.</p>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(20,184,166,0.13)
+  participant MA as ME service
+  end
+  box rgba(20,184,166,0.13)
+  participant N as NATS JetStream
+  end
+  box rgba(20,184,166,0.13)
+  participant ACL as Enterprise API layer
+  end
+  box rgba(59,130,246,0.13)
+  participant SAP as SAP PP
+  end
+  box rgba(20,184,166,0.13)
+  participant EXQ as Exception queue
+  end
+  loop each confirmation
+    MA->>N: confirmation with idempotency key
+    N->>ACL: durable delivery, ordered per order
+    ACL->>SAP: post confirmation
+    alt SAP unavailable
+      ACL->>ACL: retry with backoff, message stays in the stream
+    else business error
+      ACL->>EXQ: park with context for the planner
+      EXQ-->>ACL: corrected and resubmitted
+    end
+  end
+  SAP->>ACL: status TECO
+  ACL->>N: order technically completed event
+</pre></div><figcaption><b>Figure 24a.</b> Durable streams, idempotency keys and an exception queue keep confirmations from being lost or duplicated, with no Temporal involved.</figcaption></figure>
+
+<h3 id="h-6-3"><span class="hn">6.3</span> Quality hold across platform services (Temporal) <span class="tag b">B</span></h3>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(168,85,247,0.13)
+  participant QMS as QMS (hold owner)
+  end
+  box rgba(20,184,166,0.13)
+  participant ACL as Enterprise API layer
+  end
+  box rgba(20,184,166,0.13)
+  participant WF as Temporal hold workflow
+  end
+  box rgba(20,184,166,0.13)
+  participant PS as Shopfloor service
+  end
+  box rgba(20,184,166,0.13)
+  participant MS as MM service
+  end
+  box rgba(20,184,166,0.13)
+  participant NS as Notification service
+  end
+  box rgba(236,72,153,0.13)
+  participant QE as Quality engineer
+  end
+  QMS->>QMS: SPC rule violated on work centre 2, place hold on lots
+  QMS-->>ACL: hold placed event
+  ACL->>WF: start hold workflow
+  WF->>PS: flag affected orders and batches
+  WF->>MS: flag affected material
+  WF->>NS: alert the quality engineer
+  NS->>QE: Teams message and andon
+  alt decision within 2 hours
+    QE->>QMS: release or confirm hold
+    QMS-->>ACL: hold status changed
+    ACL->>WF: signal outcome
+  else timer expires
+    WF->>NS: escalate to the plant quality lead
+  end
+  WF->>PS: clear or keep flags
+  Note over QMS: SAP QM mirrors the hold as blocked stock. The usage decision stays the stock release authority.
+</pre></div><figcaption><b>Figure 24b.</b> The QMS owns the hold. The platform workflow reacts to its events through the enterprise API layer and coordinates flags, alerts and escalation across the platform's own services. Temporal still runs only between those services.</figcaption></figure>
+
+<h3 id="h-6-4"><span class="hn">6.4</span> AI chatbot answers a question <span class="tag a">A</span></h3>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(236,72,153,0.13)
+  participant U as User
+  end
+  box rgba(20,184,166,0.13)
+  participant CB as AI chatbot
+  end
+  box rgba(20,184,166,0.13)
+  participant RT as Retrieval
+  end
+  box rgba(20,184,166,0.13)
+  participant MCP as MCP server
+  end
+  box rgba(20,184,166,0.13)
+  participant DP as Data platform, Redshift
+  end
+  box rgba(20,184,166,0.13)
+  participant LLM as LLM
+  end
+  U->>CB: why did output drop on line 2 yesterday
+  CB->>RT: prompt with user identity
+  RT->>MCP: look up relevant data
+  MCP->>DP: query Gold data products, user permissions applied
+  DP-->>MCP: downtime events, output log, maintenance orders
+  MCP-->>RT: data context
+  RT->>LLM: prompt plus data
+  LLM-->>CB: answer with references to the data
+  CB-->>U: response
+</pre></div><figcaption><b>Figure 25.</b> The AI chatbot view from the model as a sequence. The chatbot never queries databases directly.</figcaption></figure>
+
+<h3 id="h-6-5"><span class="hn">6.5</span> Machine data to Gold <span class="tag d">D</span></h3>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(245,158,11,0.13)
+  participant M as Machine
+  end
+  box rgba(245,158,11,0.13)
+  participant ED as Edge device
+  end
+  box rgba(20,184,166,0.13)
+  participant LF as NATS leafnode
+  end
+  box rgba(20,184,166,0.13)
+  participant NC as NATS cluster
+  end
+  box rgba(20,184,166,0.13)
+  participant OS as Shopfloor mgmt service
+  end
+  box rgba(20,184,166,0.13)
+  participant CDC as CDC replication
+  end
+  box rgba(20,184,166,0.13)
+  participant BZ as Bronze on S3
+  end
+  box rgba(20,184,166,0.13)
+  participant GL as Glue jobs
+  end
+  M->>ED: values via OPC UA or Modbus
+  ED->>ED: normalize, timestamp, store in local DB
+  ED->>LF: publish telemetry
+  LF->>NC: forward outbound
+  NC->>OS: consume stream
+  OS->>OS: store machine state, counts and downtime in RDS
+  OS-->>CDC: change log entries
+  CDC->>BZ: upsert into Iceberg table
+  GL->>BZ: read new data
+  GL->>GL: clean and conform to Silver, aggregate to Gold
+</pre></div><figcaption><b>Figure 26.</b> Machine data reaches the Gold data products through the operation service that owns it and CDC. The data platform does not consume the broker directly. Raw process history stays in the plant historian.</figcaption></figure>
+
+<h3 id="h-6-6"><span class="hn">6.6</span> CDC from an operation service <span class="tag d">D</span></h3>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(20,184,166,0.13)
+  participant OS as Tool setter service
+  end
+  box rgba(20,184,166,0.13)
+  participant DB as RDS database
+  end
+  box rgba(20,184,166,0.13)
+  participant CDC as CDC replication
+  end
+  box rgba(20,184,166,0.13)
+  participant IN as Data platform ingestion
+  end
+  box rgba(20,184,166,0.13)
+  participant BZ as Bronze on S3
+  end
+  OS->>DB: save tool setup record
+  DB-->>CDC: change log entry
+  CDC->>IN: change event in commit order
+  IN->>BZ: upsert into Iceberg table
+</pre></div><figcaption><b>Figure 26a.</b> Data that the platform's own services create reaches analytics through CDC, without extra integration code.</figcaption></figure>
+
+<h3 id="h-6-7"><span class="hn">6.7</span> Edge offline and replay <span class="tag t">T</span></h3>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(245,158,11,0.13)
+  participant ED as Edge device
+  end
+  box rgba(20,184,166,0.13)
+  participant LF as NATS leafnode
+  end
+  box rgba(20,184,166,0.13)
+  participant NC as NATS cluster on ECS
+  end
+  box rgba(20,184,166,0.13)
+  participant OS as Operation services
+  end
+  ED->>LF: publish normally
+  LF->>NC: replicate
+  Note over LF,NC: WAN down for 6 hours
+  ED->>ED: keep collecting into the local DB
+  LF->>LF: store streams locally
+  Note over LF,NC: WAN restored
+  LF->>NC: replay in order, original timestamps
+  NC->>OS: late data, KPIs recomputed by event time
+</pre></div><figcaption><b>Figure 27.</b> The plant keeps collecting during WAN loss. Central data catches up after reconnection.</figcaption></figure>
+</section>
+
+<!-- ============================ 7 ============================ -->

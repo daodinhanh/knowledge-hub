@@ -1,0 +1,422 @@
+<section class="arc" id="s8">
+<h2><span class="num">08</span>Cross-cutting Concepts <span class="inf">Inferred</span></h2>
+
+<h3 id="h-8-1"><span class="hn">8.1</span> Authorization and audit <span class="tag b">Business</span></h3>
+<p>Users sign in with Microsoft Entra ID. Roles (operator, supervisor, planner, quality, maintenance, viewer) come from Entra ID groups and are combined with a <b>scope</b>: enterprise, site, area or line (ISA-95 equipment levels<sup class="ref"><a href="#ref-r1">R1</a></sup>). Data product owners decide who may read their Gold products. Every quality- or cost-relevant action is written to an append-only audit log with user, time, before and after values, and reason.</p>
+
+<h3 id="h-8-2"><span class="hn">8.2</span> Architecture governance (draft) <span class="tag b">Business</span></h3>
+<p>The model's draft governance page describes how the architecture is kept healthy across projects.</p>
+<div class="grid">
+  <div class="card"><h4>Roles &amp; structures</h4><p>Architecture board, in-house engineers, external engineers, business leaders.</p><dl><dt>Tools</dt><dd>Org chart, RACI</dd></dl></div>
+  <div class="card"><h4>Processes &amp; controls</h4><p>Review projects, measure performance, manage change, record decisions, enforce processes.</p><dl><dt>Tools</dt><dd>ServiceNow, Grafana, ADRs</dd></dl></div>
+  <div class="card"><h4>Compliance</h4><p>Code quality, test coverage, security hotspots, bug reports, technical debt.</p><dl><dt>Tools</dt><dd>SonarQube, code review, CI/CD, TDD</dd></dl></div>
+  <div class="card"><h4>Policies &amp; repositories</h4><p>Data schema repository, LLM model repository, artifact repository for packages and container images (Artifactory, Amazon ECR or Azure ACR), approved tech stack, best practices.</p><dl><dt>Tools</dt><dd>Git, Confluence</dd></dl></div>
+</div>
+
+<h3 id="h-8-3"><span class="hn">8.3</span> Data domain models and ownership <span class="tag d">Data</span></h3>
+<p>The data model follows the ISA-95 object models<sup class="ref"><a href="#ref-r1">R1</a></sup> (Part 2 resources and product definition, Part 4 work definition and execution), so MES vendors, SAP and integrators recognize the objects. The platform's contracts in the schema repository mirror these objects. B2MML, MESA's XML and JSON implementation of ISA-95<sup class="ref"><a href="#ref-r39">R39</a> <a href="#ref-r40">R40</a></sup>, is used only at interfaces that support it, such as MES or partner links. SAP keeps its own IDoc and OData formats, translated in the enterprise API layer.</p>
+
+<h4 id="h-8-3-1"><span class="hn">8.3.1</span> Who owns which data object</h4>
+<p>Every object has exactly one owner, the golden source and the only system that changes it. Other systems hold copies or read it. This map extends the business view in <a href="#s3-2">section 3.2</a> with the app platform. Systems in the fourth column own objects only where they run separately from SAP.</p>
+<figure><div class="fig"><div class="svgwrap"><svg class="hand" viewBox="0 0 1000 1180" role="img" aria-label="Data ownership map: which system owns each data object"><rect x="133" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--la) 30%,var(--surface));stroke:var(--la);stroke-width:1.8"/><text x="202.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">SAP S/4HANA</text><text x="202.5" y="43" text-anchor="middle" class="t-xs">PP · MM · EWM · QM · PM</text><rect x="278" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--lt) 30%,var(--surface));stroke:var(--lt);stroke-width:1.8"/><text x="347.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">PLM</text><text x="347.5" y="43" text-anchor="middle" class="t-xs">product design</text><rect x="423" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--n-mag) 30%,var(--surface));stroke:var(--n-mag);stroke-width:1.8"/><text x="492.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">MES</text><text x="492.5" y="43" text-anchor="middle" class="t-xs">execution</text><rect x="568" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--n-amb) 30%,var(--surface));stroke:var(--n-amb);stroke-width:1.8"/><text x="637.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">QMS · CMMS · WMS</text><text x="637.5" y="43" text-anchor="middle" class="t-xs">if separate from SAP</text><rect x="713" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--n-ora) 30%,var(--surface));stroke:var(--n-ora);stroke-width:1.8"/><text x="782.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">SCADA · Historian</text><text x="782.5" y="43" text-anchor="middle" class="t-xs">L2 process data</text><rect x="858" y="8" width="139" height="46" rx="6" style="fill:color-mix(in srgb,var(--ld) 30%,var(--surface));stroke:var(--ld);stroke-width:1.8"/><text x="927.5" y="28" text-anchor="middle" class="t-s" style="font-weight:700;fill:var(--ink)">App platform</text><text x="927.5" y="43" text-anchor="middle" class="t-xs">MDM · operation services · data</text><text x="8" y="36" class="t-l" style="fill:var(--sec)">Data domain</text><rect x="0" y="62" width="1000" height="86" style="fill:color-mix(in srgb,var(--sec) 6%,transparent)"/><line x1="0" y1="62" x2="1000" y2="62" style="stroke:var(--line);stroke-width:1"/><text x="10" y="109.0" class="t-s" style="font-weight:700;fill:var(--ink)">Equipment &amp; assets</text><rect x="136" y="68" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="81" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Site/plant, work centre</text><text x="202.5" y="93" text-anchor="middle" class="t-xs">plant · PP capacity, cost</text><rect x="136" y="106" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="119" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Equipment, func. location</text><text x="202.5" y="131" text-anchor="middle" class="t-xs">PM · physical asset</text><rect x="426" y="68" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--n-mag);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="492.5" y="81" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Work centre</text><text x="492.5" y="93" text-anchor="middle" class="t-xs">copy for dispatch</text><rect x="716" y="68" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-ora) 20%,var(--surface));stroke:var(--n-ora);stroke-width:1.6"/><text x="782.5" y="81" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Tags, alarms</text><text x="782.5" y="93" text-anchor="middle" class="t-xs">equipment properties</text><rect x="861" y="68" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="81" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Equipment hierarchy</text><text x="927.5" y="93" text-anchor="middle" class="t-xs">area · centre · unit</text><rect x="861" y="106" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="119" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Workstation details</text><text x="927.5" y="131" text-anchor="middle" class="t-xs">setup, ergonomics, interfaces</text><line x1="0" y1="148" x2="1000" y2="148" style="stroke:var(--line);stroke-width:1"/><text x="10" y="214.0" class="t-s" style="font-weight:700;fill:var(--ink)">Personnel</text><rect x="426" y="154" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="167" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Operator sign-on</text><text x="492.5" y="179" text-anchor="middle" class="t-xs">per job and shift</text><rect x="861" y="154" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="167" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Personnel class, skills</text><text x="927.5" y="179" text-anchor="middle" class="t-xs">qualification tests</text><rect x="861" y="192" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="205" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Shift &amp; staff schedule</text><text x="927.5" y="217" text-anchor="middle" class="t-xs">assignments</text><rect x="861" y="230" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="243" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Person</text><text x="927.5" y="255" text-anchor="middle" class="t-xs">from HR / Entra ID</text><rect x="0" y="272" width="1000" height="124" style="fill:color-mix(in srgb,var(--sec) 6%,transparent)"/><line x1="0" y1="272" x2="1000" y2="272" style="stroke:var(--line);stroke-width:1"/><text x="10" y="338.0" class="t-s" style="font-weight:700;fill:var(--ink)">Material</text><rect x="136" y="278" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="291" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Material definition</text><text x="202.5" y="303" text-anchor="middle" class="t-xs">MM · classes</text><rect x="136" y="316" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="329" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Material lot / batch</text><text x="202.5" y="341" text-anchor="middle" class="t-xs">batch management</text><rect x="136" y="354" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="367" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Stock, handling unit</text><text x="202.5" y="379" text-anchor="middle" class="t-xs">EWM</text><rect x="426" y="278" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="291" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">As-built genealogy</text><text x="492.5" y="303" text-anchor="middle" class="t-xs">lot consumption, sublots</text><rect x="571" y="278" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--n-amb);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="637.5" y="291" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Bin and HU moves</text><text x="637.5" y="303" text-anchor="middle" class="t-xs">WMS execution</text><rect x="861" y="278" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="291" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Material, lots, genealogy</text><text x="927.5" y="303" text-anchor="middle" class="t-xs">analytical copy</text><line x1="0" y1="396" x2="1000" y2="396" style="stroke:var(--line);stroke-width:1"/><text x="10" y="462.0" class="t-s" style="font-weight:700;fill:var(--ink)">Product definition</text><rect x="136" y="402" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="415" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Product definition</text><text x="202.5" y="427" text-anchor="middle" class="t-xs">manufacturing BOM</text><rect x="136" y="440" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="453" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Product segments</text><text x="202.5" y="465" text-anchor="middle" class="t-xs">routing, recipe</text><rect x="136" y="478" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="491" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Change number</text><text x="202.5" y="503" text-anchor="middle" class="t-xs">ECM</text><rect x="281" y="402" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--lt) 20%,var(--surface));stroke:var(--lt);stroke-width:1.6"/><text x="347.5" y="415" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Engineering BOM</text><text x="347.5" y="427" text-anchor="middle" class="t-xs">specs, drawings, revisions</text><rect x="426" y="402" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--n-mag);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="492.5" y="415" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Work instructions</text><text x="492.5" y="427" text-anchor="middle" class="t-xs">released copy</text><rect x="861" y="402" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="415" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Work master</text><text x="927.5" y="427" text-anchor="middle" class="t-xs">SOP authoring, versions</text><rect x="861" y="440" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="453" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Tools, setup parameters</text><text x="927.5" y="465" text-anchor="middle" class="t-xs">equipment, parameter specs</text><rect x="0" y="520" width="1000" height="124" style="fill:color-mix(in srgb,var(--sec) 6%,transparent)"/><line x1="0" y1="520" x2="1000" y2="520" style="stroke:var(--line);stroke-width:1"/><text x="10" y="586.0" class="t-s" style="font-weight:700;fill:var(--ink)">Schedule &amp; execution</text><rect x="136" y="526" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="539" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Operations request</text><text x="202.5" y="551" text-anchor="middle" class="t-xs">production order</text><rect x="136" y="564" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="577" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Booked confirmations</text><text x="202.5" y="589" text-anchor="middle" class="t-xs">goods movements, cost</text><rect x="426" y="526" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="539" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Job order</text><text x="492.5" y="551" text-anchor="middle" class="t-xs">dispatch job</text><rect x="426" y="564" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="577" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Job response</text><text x="492.5" y="589" text-anchor="middle" class="t-xs">state, qty, scrap, rework</text><rect x="426" y="602" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="615" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Downtime reasons</text><text x="492.5" y="627" text-anchor="middle" class="t-xs">per job</text><rect x="861" y="526" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="539" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Execution events</text><text x="927.5" y="551" text-anchor="middle" class="t-xs">read only</text><line x1="0" y1="644" x2="1000" y2="644" style="stroke:var(--line);stroke-width:1"/><text x="10" y="710.0" class="t-s" style="font-weight:700;fill:var(--ink)">Quality</text><rect x="136" y="650" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="663" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Inspection plan, MIC</text><text x="202.5" y="675" text-anchor="middle" class="t-xs">test specifications</text><rect x="136" y="688" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="701" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Inspection lot, UD</text><text x="202.5" y="713" text-anchor="middle" class="t-xs">usage decision</text><rect x="136" y="726" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="739" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Quality notification</text><text x="202.5" y="751" text-anchor="middle" class="t-xs">Q1 · Q2 · Q3</text><rect x="571" y="650" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-amb) 20%,var(--surface));stroke:var(--n-amb);stroke-width:1.6"/><text x="637.5" y="663" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Measurements, SPC</text><text x="637.5" y="675" text-anchor="middle" class="t-xs">CAPA · if QMS</text><rect x="571" y="688" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-amb) 20%,var(--surface));stroke:var(--n-amb);stroke-width:1.6"/><text x="637.5" y="701" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Quality hold</text><text x="637.5" y="713" text-anchor="middle" class="t-xs">hold flag on lots · QMS</text><rect x="861" y="650" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="663" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Hold workflow</text><text x="927.5" y="675" text-anchor="middle" class="t-xs">coordination, alerts</text><rect x="861" y="688" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="701" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Quality results</text><text x="927.5" y="713" text-anchor="middle" class="t-xs">analytical copy</text><rect x="0" y="768" width="1000" height="124" style="fill:color-mix(in srgb,var(--sec) 6%,transparent)"/><line x1="0" y1="768" x2="1000" y2="768" style="stroke:var(--line);stroke-width:1"/><text x="10" y="834.0" class="t-s" style="font-weight:700;fill:var(--ink)">Maintenance</text><rect x="136" y="774" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="787" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Maintenance plan</text><text x="202.5" y="799" text-anchor="middle" class="t-xs">strategy, counters</text><rect x="136" y="812" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="825" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Notification, order</text><text x="202.5" y="837" text-anchor="middle" class="t-xs">PM · cost</text><rect x="136" y="850" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="863" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Measurement documents</text><text x="202.5" y="875" text-anchor="middle" class="t-xs">readings</text><rect x="571" y="774" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-amb) 20%,var(--surface));stroke:var(--n-amb);stroke-width:1.6"/><text x="637.5" y="787" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Work execution details</text><text x="637.5" y="799" text-anchor="middle" class="t-xs">checklists · if CMMS</text><rect x="861" y="774" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="787" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Condition alerts</text><text x="927.5" y="799" text-anchor="middle" class="t-xs">from machine data</text><rect x="861" y="812" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="825" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Maintenance history</text><text x="927.5" y="837" text-anchor="middle" class="t-xs">analytical copy</text><line x1="0" y1="892" x2="1000" y2="892" style="stroke:var(--line);stroke-width:1"/><text x="10" y="958.0" class="t-s" style="font-weight:700;fill:var(--ink)">Planning &amp; capacity</text><rect x="136" y="898" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="911" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">MRP results</text><text x="202.5" y="923" text-anchor="middle" class="t-xs">planned orders</text><rect x="136" y="936" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--la) 20%,var(--surface));stroke:var(--la);stroke-width:1.6"/><text x="202.5" y="949" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Capacity requirements</text><text x="202.5" y="961" text-anchor="middle" class="t-xs">PP / PP-DS</text><rect x="861" y="898" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="911" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Capacity scenarios</text><text x="927.5" y="923" text-anchor="middle" class="t-xs">what-if</text><rect x="861" y="936" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="949" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Subcontracting proposals</text><text x="927.5" y="961" text-anchor="middle" class="t-xs">from scenarios</text><rect x="861" y="974" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="987" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">MRP results</text><text x="927.5" y="999" text-anchor="middle" class="t-xs">read-only copy</text><rect x="0" y="1016" width="1000" height="124" style="fill:color-mix(in srgb,var(--sec) 6%,transparent)"/><line x1="0" y1="1016" x2="1000" y2="1016" style="stroke:var(--line);stroke-width:1"/><text x="10" y="1082.0" class="t-s" style="font-weight:700;fill:var(--ink)">Telemetry &amp; analytics</text><rect x="426" y="1022" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-mag) 20%,var(--surface));stroke:var(--n-mag);stroke-width:1.6"/><text x="492.5" y="1035" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">OEE per shift</text><text x="492.5" y="1047" text-anchor="middle" class="t-xs">authoritative for shift reports</text><rect x="716" y="1022" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--n-ora) 20%,var(--surface));stroke:var(--n-ora);stroke-width:1.6"/><text x="782.5" y="1035" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Process history</text><text x="782.5" y="1047" text-anchor="middle" class="t-xs">historian</text><rect x="861" y="1022" width="133" height="32" rx="5" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3;opacity:.85"/><text x="927.5" y="1035" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--muted)">Telemetry streams</text><text x="927.5" y="1047" text-anchor="middle" class="t-xs">Bronze analytical copy</text><rect x="861" y="1060" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="1073" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Gold data products</text><text x="927.5" y="1085" text-anchor="middle" class="t-xs">cross-plant KPIs, history</text><rect x="861" y="1098" width="133" height="32" rx="5" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="927.5" y="1111" text-anchor="middle" class="t-xs" style="font-weight:600;font-size:10px;fill:var(--ink)">Real-time state *</text><text x="927.5" y="1123" text-anchor="middle" class="t-xs">time-series store</text><line x1="0" y1="1140" x2="1000" y2="1140" style="stroke:var(--line);stroke-width:1"/><rect x="136" y="1154" width="40" height="18" rx="4" style="fill:color-mix(in srgb,var(--ld) 20%,var(--surface));stroke:var(--ld);stroke-width:1.6"/><text x="184" y="1167" class="t-s">Owns it: golden source, the only system that changes it</text><rect x="560" y="1154" width="40" height="18" rx="4" style="fill:var(--surface);stroke:var(--ld);stroke-width:1.2;stroke-dasharray:4 3"/><text x="608" y="1167" class="t-s">Holds a copy or reads it, never changes it</text></svg></div></div>
+<figcaption><b>Figure 29.</b> Data ownership map. Filled boxes are owned data, dashed boxes are copies. The platform owns only what no enterprise system owns: the ISA-95 equipment hierarchy below site level and workstation details, skills and shift schedules, work masters and setup parameters, condition alerts, capacity scenarios and the Gold data products. * Recommended addition. <span class="inf">Inferred</span></figcaption></figure>
+
+<details class="fold"><summary>Mapping: model entities to ISA-95 and B2MML objects</summary><div class="tbl"><table class="wide">
+<thead><tr><th>Entity in the model</th><th>ISA-95 / B2MML object</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>Product / Part</td><td>Material Definition, Material Class</td><td>SAP MM (from PLM)</td></tr>
+<tr><td>Manufacturing BOM, BOM line item</td><td>Product Definition → Material Specification</td><td>SAP PP</td></tr>
+<tr><td>Process, Process step</td><td>Product Definition → Product Segment (or Process Segment)</td><td>SAP PP (routing, recipe)</td></tr>
+<tr><td>Tool &amp; fixture</td><td>Equipment Specification</td><td>App platform</td></tr>
+<tr><td>Line setup parameter</td><td>Parameter Specification</td><td>App platform</td></tr>
+<tr><td>Work instruction / SOP</td><td>Work Master (Part 4)</td><td>App platform (released copy in MES)</td></tr>
+<tr><td>Site</td><td>Site, the top of the Site → Area → Work Centre → Work Unit hierarchy</td><td>SAP (plant, assuming one plant per site; the platform mirrors the plant code)</td></tr>
+<tr><td>Workstation</td><td>Equipment at work-unit level, in the Site → Area → Work Centre → Work Unit hierarchy</td><td>App platform for area and below (linked to the SAP work centre)</td></tr>
+<tr><td>Operator, Workforce skill profile</td><td>Person, Personnel Class, Qualification Test</td><td>App platform (person from HR / Entra ID)</td></tr>
+<tr><td>Work order</td><td>Operations Request</td><td>SAP PP</td></tr>
+<tr><td>Dispatch job</td><td>Job Order (Part 4) / Segment Requirement</td><td>MES</td></tr>
+<tr><td>Execution state tracking, Production output log, Rework record</td><td>Job Response / Segment Response with Material, Equipment and Personnel Actuals</td><td>MES</td></tr>
+<tr><td><i>(new)</i> Material lot</td><td>Material Lot, Material Sublot</td><td>SAP (batch), MES (genealogy links)</td></tr>
+<tr><td>Capacity scenario</td><td>Operations Capability / Process Segment Capability</td><td>App platform</td></tr>
+<tr><td>Material requirements plan</td><td>Not an ISA-95 object. SAP MRP result, read-only copy</td><td>SAP PP</td></tr>
+<tr><td><i>(new)</i> Inspection lot, test result</td><td>Test Specification, Test Result (quality operations, Part 4)</td><td>SAP QM; results in QMS if separate</td></tr>
+<tr><td><i>(new)</i> Quality hold</td><td>Not a B2MML object. A hold flag on material lots from quality operations (Part 4)</td><td>QMS (SAP QM mirrors it as blocked stock; the platform only coordinates)</td></tr>
+<tr><td><i>(new)</i> Maintenance notification, order</td><td>Maintenance request, work order (maintenance operations, Part 4), Physical Asset</td><td>SAP PM; execution details in CMMS if separate</td></tr>
+<tr><td>Sensor telemetry, Downtime event</td><td>Outside the ISA-95 object models. Equipment-linked events, tied to the job and a reason code.</td><td>Historian (process data), MES (downtime reasons)</td></tr>
+</tbody></table></div></details>
+
+<p>In the diagrams below, each entity is coloured by the system that owns it, using the same colours as the ownership map above. Every diagram has its own legend.</p>
+<h4 id="h-8-3-2"><span class="hn">8.3.2</span> Resources: equipment, personnel and material</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  SITE ||--|{ AREA : contains
+  AREA ||--|{ WORK_CENTER : contains
+  WORK_CENTER ||--|{ WORK_UNIT : "contains (workstation)"
+  EQUIPMENT_CLASS ||--o{ WORK_UNIT : classifies
+  WORK_UNIT ||--o{ EQUIPMENT_PROPERTY : "has (tags)"
+  WORK_UNIT ||--o{ INTEGRATION_INTERFACE : "connected via"
+  PERSONNEL_CLASS ||--o{ PERSON : classifies
+  PERSON ||--o{ QUALIFICATION_RESULT : holds
+  QUALIFICATION_TEST ||--o{ QUALIFICATION_RESULT : "assessed by"
+  MATERIAL_CLASS ||--o{ MATERIAL_DEFINITION : classifies
+  MATERIAL_DEFINITION ||--o{ MATERIAL_LOT : "produced as"
+  MATERIAL_LOT ||--o{ MATERIAL_SUBLOT : "split into"
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-mes"><i></i>MES</span><span class="own o-scada"><i></i>SCADA · Historian</span><span class="own o-plat"><i></i>App platform</span><span class="own o-hr"><i></i>HR / Entra ID</span></div><figcaption><b>Figure 29a.</b> Resources (ISA-95 Part 2). Owners: SAP for sites (as plants), work centres, material and lots; the platform for areas, work units and skills; SCADA for equipment properties. SAP owning SITE assumes a 1:1 mapping between SAP plant and physical site. Where one site holds several plants, or one plant spans sites, the platform owns SITE and keeps the plant codes as cross-references. <span class="inf">Inferred</span></figcaption></figure>
+
+<h4 id="h-8-3-3"><span class="hn">8.3.3</span> Product definition</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  MATERIAL_DEFINITION ||--o{ PRODUCT_DEFINITION : "made by (versioned)"
+  PRODUCT_DEFINITION ||--|{ PRODUCT_SEGMENT : "consists of (routing steps)"
+  PRODUCT_SEGMENT ||--o{ MATERIAL_SPECIFICATION : "consumes or produces (BOM lines)"
+  MATERIAL_SPECIFICATION }o--|| MATERIAL_DEFINITION : references
+  PRODUCT_SEGMENT ||--o{ EQUIPMENT_SPECIFICATION : "needs (equipment class, tools)"
+  PRODUCT_SEGMENT ||--o{ PERSONNEL_SPECIFICATION : "needs (qualification)"
+  PRODUCT_SEGMENT ||--o{ PARAMETER_SPECIFICATION : "set by (setup parameters)"
+  PRODUCT_SEGMENT ||--o| WORK_MASTER : "guided by (SOP)"
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-plat"><i></i>App platform</span></div><figcaption><b>Figure 29b.</b> Product definition (ISA-95 Part 2, work master from Part 4). BOM lines now reference a material and the step that consumes it. Owners: PLM for the engineering BOM, SAP for the product definition and segments, the platform for work masters, tools and setup parameters.</figcaption></figure>
+
+<h4 id="h-8-3-4"><span class="hn">8.3.4</span> Schedule and execution</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  OPERATIONS_REQUEST }o--|| PRODUCT_DEFINITION : "based on"
+  OPERATIONS_REQUEST ||--|{ JOB_ORDER : "dispatched as"
+  JOB_ORDER }o--|| PRODUCT_SEGMENT : executes
+  JOB_ORDER }o--|| WORK_UNIT : "assigned to"
+  JOB_ORDER }o--o{ PERSON : "performed by"
+  JOB_ORDER ||--o{ JOB_RESPONSE : "reported in"
+  JOB_RESPONSE ||--o{ STATE_CHANGE : "state history"
+  JOB_RESPONSE ||--o{ MATERIAL_ACTUAL : "consumed or produced"
+  MATERIAL_ACTUAL }o--|| MATERIAL_LOT : "lot used or made"
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-mes"><i></i>MES</span><span class="own o-plat"><i></i>App platform</span><span class="own o-hr"><i></i>HR / Entra ID</span></div><figcaption><b>Figure 29c.</b> Work schedule and execution (ISA-95 Part 4). The production order (operations request) is dispatched as job orders. Job responses hold state history, quantities, scrap and rework, and the material actuals that create genealogy. Owners: SAP for the operations request, MES for job orders and responses.</figcaption></figure>
+
+<h4 id="h-8-3-5"><span class="hn">8.3.5</span> Quality</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  MATERIAL_DEFINITION ||--o{ TEST_SPECIFICATION : "tested by (MIC)"
+  INSPECTION_LOT }o--|| MATERIAL_LOT : inspects
+  INSPECTION_LOT }o--o| JOB_ORDER : "in-process for"
+  INSPECTION_LOT ||--o{ TEST_RESULT : "has results"
+  TEST_RESULT }o--|| TEST_SPECIFICATION : against
+  INSPECTION_LOT ||--o| USAGE_DECISION : "closed by"
+  INSPECTION_LOT ||--o{ QUALITY_NOTIFICATION : raises
+  QUALITY_HOLD }o--o{ MATERIAL_LOT : blocks
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-mes"><i></i>MES</span><span class="own o-sep"><i></i>QMS</span><span class="own o-sep o-dash"><i></i>dashed border: owned by the separate QMS / CMMS where one exists</span></div><figcaption><b>Figure 29d.</b> Quality, a new domain. Owners: SAP QM for specifications, lots, usage decisions and notifications; the QMS for measurements and the quality hold. SAP QM mirrors the hold as blocked stock, and its usage decision stays the release authority for stock. The platform only coordinates the hold across its own services (section 6.3). <span class="inf">Inferred</span></figcaption></figure>
+
+<h4 id="h-8-3-6"><span class="hn">8.3.6</span> Maintenance</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  WORK_UNIT ||--o| PHYSICAL_ASSET : "is (SAP equipment)"
+  PHYSICAL_ASSET ||--o{ MAINTENANCE_PLAN : "covered by"
+  PHYSICAL_ASSET ||--o{ MEASUREMENT_DOCUMENT : "counted by"
+  PHYSICAL_ASSET ||--o{ CONDITION_ALERT : raises
+  CONDITION_ALERT }o--o| MAINTENANCE_NOTIFICATION : creates
+  MAINTENANCE_NOTIFICATION ||--o| MAINTENANCE_ORDER : "handled by"
+  MAINTENANCE_PLAN ||--o{ MAINTENANCE_ORDER : calls
+  MAINTENANCE_ORDER ||--o{ MAINTENANCE_CONFIRMATION : "confirmed by (time, parts)"
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-plat"><i></i>App platform</span><span class="own o-sep o-dash"><i></i>dashed border: owned by the separate QMS / CMMS where one exists</span></div><figcaption><b>Figure 29e.</b> Maintenance, a new domain. Owners: SAP PM for assets, plans, notifications, orders and measurements; the CMMS for execution details where it is separate; the platform for condition alerts.</figcaption></figure>
+
+<h4 id="h-8-3-7"><span class="hn">8.3.7</span> Capacity and workforce planning</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  PLANNED_ORDER ||--o| OPERATIONS_REQUEST : "converted to"
+  WORK_CENTER ||--o{ CAPACITY_REQUIREMENT : "loaded by"
+  CAPACITY_SCENARIO }o--|{ WORK_UNIT : simulates
+  CAPACITY_SCENARIO ||--o{ SUBCONTRACTING_PROPOSAL : identifies
+  SHIFT_SCHEDULE ||--|{ SHIFT_ASSIGNMENT : contains
+  SHIFT_ASSIGNMENT }o--|| PERSON : assigns
+  SHIFT_ASSIGNMENT }o--|| WORK_UNIT : at
+  QUALIFICATION_RESULT }o--o{ WORK_UNIT : "authorizes work on"
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-sap"><i></i>SAP S/4HANA</span><span class="own o-plat"><i></i>App platform</span><span class="own o-hr"><i></i>HR / Entra ID</span></div><figcaption><b>Figure 29f.</b> Capacity and workforce planning. Planned orders and capacity requirements are read-only copies of SAP MRP and PP/DS. The platform owns capacity scenarios, subcontracting proposals and shift schedules.</figcaption></figure>
+
+<h4 id="h-8-3-8"><span class="hn">8.3.8</span> Telemetry and events</h4>
+<figure class="ownfig"><div class="fig"><pre class="mermaid">
+erDiagram
+  WORK_UNIT ||--o{ EQUIPMENT_PROPERTY : has
+  EQUIPMENT_PROPERTY ||--o{ TELEMETRY_SAMPLE : streams
+  WORK_UNIT ||--o{ DOWNTIME_EVENT : logs
+  DOWNTIME_EVENT }o--|| DOWNTIME_REASON : "classified by"
+  DOWNTIME_EVENT }o--o| JOB_ORDER : during
+  JOB_RESPONSE ||--o{ PRODUCTION_OUTPUT_EVENT : emits
+</pre></div><div class="own-legend"><span class="own-t">Owner</span><span class="own o-mes"><i></i>MES</span><span class="own o-scada"><i></i>SCADA · Historian</span><span class="own o-plat"><i></i>App platform</span></div><figcaption><b>Figure 29g.</b> Telemetry and events. Telemetry hangs off equipment properties (tags), and downtime links to a reason and the job that was running, so OEE can be calculated by order and product. Owners: the historian for process data, MES for downtime reasons and output, the platform for the analytical copies.</figcaption></figure>
+
+<h3 id="h-8-4"><span class="hn">8.4</span> Data types and their routing <span class="tag d">Data</span></h3>
+<figure><div class="fig narrow"><pre class="mermaid">
+flowchart LR
+  TEL["Telemetry, e.g. sensor values"] --> BRK["Message broker · MQTT, NATS, Kafka"]
+  TRX["Transactional, e.g. purchase order"] --- APS["App services"]
+  MDT["Master data"] --- MDM["MDM service"]
+  ANA["Analytical"] --> DPL["Data platform"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class TEL,BRK c_ot
+  class TRX,MDT c_sap
+  class APS,MDM,ANA,DPL c_plat
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 30.</b> Data types view from the model. Each type goes to the store that suits it.</figcaption></figure>
+<div class="tbl"><table class="mid">
+<thead><tr><th>Type</th><th>Example</th><th>Goes to</th><th>Typical latency and volume</th></tr></thead>
+<tbody>
+<tr><td>Telemetry</td><td>Sensor values, machine state</td><td>Message broker, then the operation services; analytics through their databases and CDC</td><td>Milliseconds to seconds; very high volume</td></tr>
+<tr><td>Transactional</td><td>Purchase order, work order, confirmation</td><td>App services and their databases</td><td>Sub-second; moderate volume, must be consistent</td></tr>
+<tr><td>Master data</td><td>Product, workstation, skill profile</td><td>MDM service, synchronized with SAP</td><td>Changes rarely; must be correct</td></tr>
+<tr><td>Analytical</td><td>KPIs, aggregates, history</td><td>Data platform (Iceberg, Redshift)</td><td>Minutes to hours; large history</td></tr>
+</tbody></table></div>
+
+<h3 id="h-8-5"><span class="hn">8.5</span> Data quality, contracts and CDC <span class="tag d">Data</span></h3>
+<ul>
+  <li><b>Contracts</b>: every event, API and Gold table has a schema in the schema repository, with an owner. Breaking changes fail CI.</li>
+  <li><b>Quality gates</b> (addition): Bronze → Silver checks schema, completeness and duplicates. Silver → Gold checks business rules such as quantities matching SAP. Failed records are quarantined.</li>
+  <li><b>CDC</b>: operation-service databases publish changes in commit order. Consumers treat CDC events as facts and never write back through CDC.</li>
+  <li><b>Time</b>: timestamps are set at the source in UTC, and event time drives all KPIs.</li>
+</ul>
+<h4 id="h-8-5-1"><span class="hn">8.5.1</span> Ownership rules where the platform overlaps other systems</h4>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Object</th><th>Golden source</th><th>Platform role</th></tr></thead>
+<tbody>
+<tr><td>Work centre vs workstation</td><td>SAP PP owns the work centre (capacity, costing). The MDM service owns workstation details (skills, setup parameters, ergonomics).</td><td>Every workstation carries its SAP work-centre ID. MDM never edits SAP fields.</td></tr>
+<tr><td>Machine telemetry</td><td>The historian owns plant process history for operations and compliance.</td><td>Bronze is the analytical copy. The time-series store (addition) is a short-term cache for real-time views.</td></tr>
+<tr><td>OEE and other KPIs</td><td>MES calculates OEE for shift operations and its value is authoritative for shift reports.</td><td>The Gold manufacturing execution product uses the same definition, for history and cross-plant comparison.</td></tr>
+<tr><td>Product definition, BOM</td><td>PLM (engineering) and SAP (manufacturing).</td><td>Read-only copy for services and analytics.</td></tr>
+<tr><td>Production confirmations</td><td>Posted by one system per plant, normally MES, booked in SAP.</td><td>Reads confirmation events. Posts only where it mediates for a plant without MES.</td></tr>
+</tbody></table></div>
+<figure><div class="fig narrow"><pre class="mermaid">
+flowchart LR
+  B["Bronze"] --> G1{"Schema, completeness, duplicates"}
+  G1 -- "pass" --> S["Silver"]
+  G1 -- "fail" --> Q1["Quarantine and alert owner"]
+  S --> G2{"Business rules, SAP reconciliation"}
+  G2 -- "pass" --> G["Gold data product"]
+  G2 -- "fail" --> Q2["Quarantine and alert owner"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class B,S,Q1,G,Q2 c_plat
+  class G1,G2 c_dec
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 30a.</b> Data-quality gates, a recommended addition.</figcaption></figure>
+
+<h3 id="h-8-6"><span class="hn">8.6</span> Semantic model and naming <span class="tag d">Data</span></h3>
+<p>One naming scheme across edge, events, lakehouse and APIs, based on the ISA-95 equipment hierarchy: <code>enterprise/site/area/line/workstation/metric</code>. SAP work centres and equipment numbers are attributes on the nodes, so every signal joins to orders and maintenance objects.</p>
+<figure><div class="fig"><pre class="mermaid">
+flowchart TD
+  E["acme · enterprise"] --> S1["plant1 · site"]
+  S1 --> A1["production · area"]
+  S1 --> A2["warehouse · area"]
+  A1 --> L1["wc2 · work centre"]
+  L1 --> C1["machine-a · workstation"]
+  L1 --> C2["packing-1 · workstation"]
+  L1 --> O1["_context/order · active order"]
+  C1 --> M1["state"]
+  C1 --> M2["count/good"]
+  C1 --> M3["spindle/temperature"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class E,O1 c_sap
+  class S1,A1,A2,C2,M1,M2,M3 c_def
+  class L1 c_l3
+  class C1 c_ot
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 30b.</b> Topic tree. Broker subjects use the same path with dots, e.g. <code>uns.acme.plant1.production.wc2.machine-a.state</code>.</figcaption></figure>
+
+<h3 id="h-8-7"><span class="hn">8.7</span> Reliable integration and workflows <span class="tag a">Application</span></h3>
+<ul>
+  <li><b>Execution authority</b>: per plant, exactly one system dispatches work and posts confirmations to SAP, normally MES. The platform's ME service mediates only where a plant has no MES, and then MES-direct posting is switched off. Workflows coordinate readiness and follow-up, never dispatch or posting.</li>
+  <li><b>Anti-corruption layer</b>: every enterprise system has one adapter that translates its model into platform contracts<sup class="ref"><a href="#ref-r24">R24</a></sup>. Services never call vendor APIs directly.</li>
+  <li><b>Idempotency</b>: every posting carries a key (source, document, sequence). Adapters check for an existing document before posting.</li>
+  <li><b>Integration retries</b>: adapters consume from durable NATS streams and retry technical errors with backoff. A message is acknowledged only after the target system confirms the posting. Business errors go to an exception queue for correction.</li>
+  <li><b>Workflows inside the platform</b>: multi-step processes between the platform's own services (new SKU, quality hold) run as Temporal workflows with timers, human signals and compensation. Temporal is never placed between SAP and MES, WMS or PLM.</li>
+  <li><b>Ordering</b>: events for one order are processed in sequence, so a final confirmation never overtakes a partial one.</li>
+</ul>
+
+<h3 id="h-8-8"><span class="hn">8.8</span> AI assistant guardrails <span class="tag a">Application</span></h3>
+<ul>
+  <li>The chatbot reads data only through MCP tools that are read-only and scoped to the user's Entra ID permissions<sup class="ref"><a href="#ref-r23">R23</a></sup>.</li>
+  <li>Answers cite the data products and time ranges they used. Questions without data support get "no data" instead of a guess.</li>
+  <li>Prompts and responses are logged for audit without personal data. LLM versions are kept in the model repository.</li>
+  <li>Moving to maturity level 6 (agents that act) needs explicit approval per action type and a human override.</li>
+</ul>
+
+<h3 id="h-8-9"><span class="hn">8.9</span> Security zones, identity and observability <span class="tag t">Technology</span></h3>
+<figure><div class="fig narrow"><pre class="mermaid">
+flowchart LR
+  ENT["Enterprise zone · SAP, MES, WMS, PLM"] --- FW1["Firewall"]
+  FW1 --- VPC["AWS VPC · private subnets"]
+  VPC --- FW2["Connections initiated from the edge"]
+  FW2 --- DMZ["Industrial DMZ · edge device"]
+  DMZ --- FW3["Conduit"]
+  FW3 --- CELL["Cell zones · machines"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class ENT c_l3
+  class FW1,VPC c_plat
+  class FW2,DMZ,CELL c_ot
+  class FW3 c_def
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 31.</b> Zones and conduits following ISA/IEC 62443<sup class="ref"><a href="#ref-r2">R2</a></sup>.</figcaption></figure>
+<ul>
+  <li><b>Identity</b>: Entra ID for users, IAM roles for services, certificates for edge devices and leafnodes.</li>
+  <li><b>Secrets</b> live in Secrets Manager and rotate automatically. Certificates come from Certificate Manager.</li>
+  <li><b>Network</b>: all services run in private subnets. Only CloudFront and API Gateway face the internet. Enterprise systems are reached through the firewall.</li>
+  <li><b>Observability</b>: OpenTelemetry in every service, adapter, workflow and edge device. Collectors on ECS export to CloudWatch and Grafana. Traces carry the order number.</li>
+</ul>
+
+<h3 id="s8-cicd"><span class="hn">8.10</span> Delivery pipeline, monitoring and roll-back <span class="tag t">Technology</span></h3>
+<p>Every service on the application layer (operation services, the enterprise API layer, MDM, the MCP server) is delivered the same way. Code goes to GitHub. Jenkins tests it and builds a versioned package. An engineer guards the deployment gate, so nothing reaches the application layer until that engineer deploys it. The application layer then pulls the new version and runs it. Monitoring watches every release, and a failed release goes back to the previous version. The four delivery steps are the team's standard setup. The monitoring and roll-back details are recommendations. <span class="inf">Inferred</span></p>
+
+<h4 id="h-8-10-1"><span class="hn">8.10.1</span> Pipeline overview</h4>
+<figure><div class="fig"><pre class="mermaid">
+flowchart TB
+  subgraph CIS["Continuous integration"]
+    direction LR
+    DEV["Developer"] -- "push, pull request" --> GH["GitHub · branch protection, review"]
+    GH -- "webhook" --> CI["Jenkins CI · tests, contract check, SonarQube, build, image scan"]
+    CI -- "push versioned package" --> AR["Artifact repository · Artifactory / ECR / ACR"]
+  end
+  subgraph CDS["Continuous delivery"]
+    direction LR
+    GATE{"Deployment gate · engineer approves"} -- "approved" --> CD["Jenkins deploy job · new task definition revision"]
+    GATE -- "rejected" --> STOP["Release stopped"]
+    CD --> RUN["Application layer · ECS pulls the image, rolling update"]
+    RUN --> MON["Monitoring · OTel, CloudWatch, Grafana"]
+    MON --> OK{"Healthy after the bake period?"}
+    OK -- "yes" --> DONE["Release done"]
+    OK -- "no" --> RB["Roll back to the previous revision"]
+    RB --> RUN
+  end
+  CIS -- "tested package waits at the gate" --> CDS
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class DEV,GH,CI,AR,STOP,DONE,RB c_def
+  class GATE,OK c_dec
+  class CD,RUN,MON c_plat
+  style CIS fill:#14b8a614,stroke:#14b8a6,stroke-width:1.5px
+  style CDS fill:#3b82f614,stroke:#3b82f6,stroke-width:1.5px
+  linkStyle default stroke-width:2px
+</pre></div><figcaption><b>Figure 31a.</b> Delivery pipeline from commit to running service. The same package that passed the tests is the one that is deployed: it is promoted, never rebuilt<sup class="ref"><a href="#ref-r51">R51</a> <a href="#ref-r52">R52</a></sup>.</figcaption></figure>
+
+<h4 id="h-8-10-2"><span class="hn">8.10.2</span> Stages and responsibilities</h4>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Stage</th><th>Tool</th><th>What happens</th><th>Exit criterion</th><th>Owner</th></tr></thead>
+<tbody>
+<tr><td>Source</td><td>GitHub</td><td>Push to a feature branch, pull request, code review. Protected main branch<sup class="ref"><a href="#ref-r59">R59</a></sup>.</td><td>Approved review, all checks green</td><td>Developer</td></tr>
+<tr><td>Build and test</td><td>Jenkins</td><td>Unit and integration tests, Buf breaking-change check on the contracts, SonarQube quality gate, container image build and vulnerability scan<sup class="ref"><a href="#ref-r51">R51</a></sup>.</td><td>All tests and gates pass</td><td>Jenkins (automated)</td></tr>
+<tr><td>Store</td><td>Artifactory, Amazon ECR or Azure ACR</td><td>The image is pushed with an immutable version tag and digest. It is promoted from a dev repository to a release repository instead of being rebuilt.</td><td>Image stored and scanned</td><td>Jenkins (automated)</td></tr>
+<tr><td>Deployment gate</td><td>Jenkins input step</td><td>The pipeline pauses. The deployment engineer reviews and approves or rejects<sup class="ref"><a href="#ref-r52">R52</a></sup>.</td><td>Explicit approval recorded</td><td>Deployment engineer</td></tr>
+<tr><td>Release</td><td>Jenkins, Amazon ECS</td><td>Jenkins registers a new task definition revision and updates the ECS service. ECS pulls the image and replaces tasks in a rolling update<sup class="ref"><a href="#ref-r54">R54</a></sup>.</td><td>New tasks healthy, old tasks drained</td><td>Jenkins, ECS</td></tr>
+<tr><td>Verify</td><td>OpenTelemetry, CloudWatch, Grafana</td><td>A bake period with a deployment marker on the dashboards and alerts on the service level objectives.</td><td>No alert during the bake period</td><td>Deployment engineer, operations</td></tr>
+</tbody></table></div>
+
+<h4 id="h-8-10-3"><span class="hn">8.10.3</span> Artifact repository options</h4>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Option</th><th>Fits when</th><th>Pull from the application layer</th></tr></thead>
+<tbody>
+<tr><td>JFrog Artifactory<sup class="ref"><a href="#ref-r56">R56</a></sup></td><td>One repository for images and other packages (libraries, edge software, models), across clouds and on premises.</td><td>ECS uses private registry authentication with the credentials in Secrets Manager<sup class="ref"><a href="#ref-r57">R57</a></sup>. Container Apps uses registry credentials in Key Vault.</td></tr>
+<tr><td>Amazon ECR<sup class="ref"><a href="#ref-r58">R58</a></sup></td><td>AWS deployment, images only.</td><td>The ECS task execution role pulls with IAM. No stored credentials.</td></tr>
+<tr><td>Azure Container Registry<sup class="ref"><a href="#ref-r60">R60</a></sup></td><td>Azure deployment, images only.</td><td>Container Apps pulls with a managed identity.</td></tr>
+</tbody></table></div>
+
+<h4 id="h-8-10-4"><span class="hn">8.10.4</span> The deployment gate</h4>
+<p>The gate is a deliberate human decision before anything changes on the application layer. Before approving, the deployment engineer checks:</p>
+<ul>
+  <li>the build is green and the SonarQube quality gate has passed;</li>
+  <li>the release notes and the database migration notes, if there are any;</li>
+  <li>no open incident on the affected services, and the release falls in an agreed change window, away from shift changes and critical production runs;</li>
+  <li>the previous revision is known, so a roll-back target exists.</li>
+</ul>
+<p>Jenkins records who approved which version and when. The change ticket links to that record. Name a backup approver so that releases do not depend on one person. <span class="inf">Inferred</span></p>
+
+<h4 id="h-8-10-5"><span class="hn">8.10.5</span> Release on the application layer</h4>
+<ul>
+  <li><b>Rolling update</b>: ECS starts the new tasks next to the old ones (minimum healthy 100%, maximum 200%). Old tasks keep serving until the new tasks pass their health checks, then they are drained<sup class="ref"><a href="#ref-r54">R54</a></sup>.</li>
+  <li><b>Backward-compatible databases</b>: schema changes follow expand and contract<sup class="ref"><a href="#ref-r61">R61</a></sup>. The new version works with the old schema and the old version works with the new one, so the application can roll back without a database roll-back.</li>
+  <li><b>Backward-compatible contracts</b>: event and API contracts only change in compatible ways. The Buf breaking-change check in Jenkins enforces this.</li>
+  <li><b>Scope</b>: a release changes the application layer only. Edge devices, the NATS leafnodes and the enterprise systems are not touched. Edge software has its own staged rollout.</li>
+</ul>
+
+<h4 id="h-8-10-6"><span class="hn">8.10.6</span> Monitoring during and after a release</h4>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Signal</th><th>Source</th><th>Example alert during the bake period</th></tr></thead>
+<tbody>
+<tr><td>Error rate</td><td>OpenTelemetry traces and metrics</td><td>5xx or failed requests above 1% for 5 minutes</td></tr>
+<tr><td>Latency</td><td>OpenTelemetry metrics</td><td>p95 latency 50% above the last 7-day baseline</td></tr>
+<tr><td>Saturation</td><td>CloudWatch container metrics</td><td>CPU or memory above 85%, or tasks restarting</td></tr>
+<tr><td>Message flow</td><td>NATS JetStream metrics</td><td>Consumer lag growing for 10 minutes</td></tr>
+<tr><td>Workflows</td><td>Temporal metrics</td><td>Workflow or activity failure rate above the baseline</td></tr>
+<tr><td>Integration</td><td>Enterprise API layer logs</td><td>Rising rejections from SAP, MES or WMS</td></tr>
+</tbody></table></div>
+<p>The bake period is about 30 minutes, longer for services on the order path. Every deployment adds a marker to the Grafana dashboards, so a change in a signal can be matched to a release. Alerts go to the deployment engineer first. <span class="inf">Inferred</span></p>
+
+<h4 id="h-8-10-7"><span class="hn">8.10.7</span> Roll-back strategy</h4>
+<figure><div class="fig"><pre class="mermaid">
+sequenceDiagram
+  autonumber
+  box rgba(6,182,212,0.13)
+  participant ENG as Deployment engineer
+  end
+  box rgba(6,182,212,0.13)
+  participant J as Jenkins
+  end
+  box rgba(6,182,212,0.13)
+  participant AR as Artifact repository
+  end
+  box rgba(20,184,166,0.13)
+  participant ECS as ECS service
+  end
+  box rgba(6,182,212,0.13)
+  participant MON as Monitoring
+  end
+  ENG->>J: Approve release v1.8.0
+  J->>ECS: Update service to task definition rev 42
+  ECS->>AR: Pull image v1.8.0 by digest
+  ECS->>ECS: Start new tasks, health checks, drain old tasks
+  alt Health checks fail during the rollout
+    ECS->>ECS: Circuit breaker rolls back to rev 41
+    ECS-->>J: Deployment failed
+  else Rollout succeeds
+    ECS-->>J: Deployment complete
+    J->>MON: Add deployment marker
+    MON-->>ENG: Alert, error rate above the objective
+    ENG->>J: Run the roll-back job
+    J->>ECS: Update service to rev 41, image v1.7.3
+    ECS->>AR: Pull image v1.7.3 by digest
+    ECS-->>J: Roll-back complete
+  end
+  J-->>ENG: Status and audit record
+</pre></div><figcaption><b>Figure 31b.</b> Automatic roll-back during the rollout and manual roll-back after an alert in the bake period. Both return to the previous task definition revision, which points at the exact image that ran before<sup class="ref"><a href="#ref-r53">R53</a></sup>.</figcaption></figure>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Trigger</th><th>Action</th><th>Who</th><th>Target time</th></tr></thead>
+<tbody>
+<tr><td>New tasks fail health checks during the rollout</td><td>The ECS deployment circuit breaker stops the rollout and returns to the last working revision<sup class="ref"><a href="#ref-r53">R53</a></sup>.</td><td>Automatic</td><td>Minutes</td></tr>
+<tr><td>Alert or objective breached in the bake period</td><td>The Jenkins roll-back job redeploys the previous task definition revision with the same image digest. No rebuild.</td><td>Deployment engineer</td><td>Within 10 minutes</td></tr>
+<tr><td>Problem found after the bake period</td><td>The same roll-back job, if the database and contracts are still compatible. Otherwise a fix-forward release through the normal pipeline.</td><td>Deployment engineer, developer</td><td>Depends on the defect</td></tr>
+<tr><td>Bad data was written</td><td>Roll back the code, then fix the data forward. Rebuild derived data by replaying from Bronze or the NATS stream. A code roll-back does not undo data.</td><td>Developer, data engineer</td><td>Depends on the volume</td></tr>
+</tbody></table></div>
+<p>On Azure the same strategy uses Container Apps revisions: the new revision gets traffic only when it is healthy, and roll-back moves traffic back to the previous revision<sup class="ref"><a href="#ref-r55">R55</a></sup>. <span class="inf">Inferred</span></p>
+</section>
+
+<!-- ============================ 9 ============================ -->

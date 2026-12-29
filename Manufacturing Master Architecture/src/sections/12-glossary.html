@@ -1,0 +1,67 @@
+<section class="arc" id="s12">
+<h2><span class="num">12</span>Glossary</h2>
+<div class="tbl"><table class="mid">
+<thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td>ACL</td><td>Anti-corruption layer: an adapter that translates an external system's model into your own.</td></tr>
+<tr><td>Artifact repository</td><td>Store for versioned build outputs such as container images and packages, e.g. Artifactory, Amazon ECR or Azure ACR.</td></tr>
+<tr><td>ATO, CTO, ETO, MTO, MTS</td><td>Assemble-, configure-, engineer-, make-to-order. Make-to-stock.</td></tr>
+<tr><td>B2MML</td><td>Business To Manufacturing Markup Language: MESA's XML (and JSON) implementation of ISA-95.</td></tr>
+<tr><td>BAPI / RFC</td><td>SAP function-call interfaces for posting business transactions.</td></tr>
+<tr><td>Capability level 1 / 2 / 3</td><td>Value-stream, domain and operational capabilities in the capability architecture.</td></tr>
+<tr><td>CDC</td><td>Change data capture: streaming database changes to other systems.</td></tr>
+<tr><td>CI/CD</td><td>Continuous integration and continuous delivery: automated test, build and release of software.</td></tr>
+<tr><td>Cloud Map</td><td>AWS service discovery. Gives ECS tasks stable DNS names, used for the NATS cluster routes.</td></tr>
+<tr><td>CMMS</td><td>Computerized maintenance management system.</td></tr>
+<tr><td>CODP</td><td>Customer order decoupling point.</td></tr>
+<tr><td><span class="st">CRTD</span> <span class="st">REL</span> <span class="st">PCNF</span> <span class="st">CNF</span> <span class="st">DLV</span> <span class="st">TECO</span> <span class="st">CLSD</span></td><td>SAP order statuses: created, released, partially confirmed, confirmed, delivered, technically completed, closed.</td></tr>
+<tr><td>Data product</td><td>A curated, owned dataset in Gold with a published schema, e.g. production planning data.</td></tr>
+<tr><td>Deployment circuit breaker</td><td>Amazon ECS feature that stops a failing rollout and returns to the last working revision.</td></tr>
+<tr><td>Deployment gate</td><td>Manual approval step in the pipeline. Nothing is released to the application layer without it.</td></tr>
+<tr><td>ECS</td><td>Amazon Elastic Container Service.</td></tr>
+<tr><td>EWM</td><td>SAP Extended Warehouse Management.</td></tr>
+<tr><td>Expand and contract</td><td>Database change in compatible steps, so old and new application versions both work during a release and a roll-back.</td></tr>
+<tr><td>Glue / Glue Data Catalog</td><td>AWS data integration service and its table catalog.</td></tr>
+<tr><td>History shard</td><td>Unit of Temporal workflow state owned by one history task. The number of shards is fixed when the cluster is created.</td></tr>
+<tr><td>Iceberg</td><td>Apache Iceberg, an open table format for data lakes.</td></tr>
+<tr><td>IDoc</td><td>SAP intermediate document for asynchronous messages.</td></tr>
+<tr><td><span class="inf">Inferred</span></td><td>The author's design reasoning or practitioner judgement, not taken from an external source. Sections 4–11 are inferred unless a source is cited.</td></tr>
+<tr><td>IPC</td><td>Industrial PC, used here as the edge device.</td></tr>
+<tr><td>ISA-95 / ISA-88</td><td>Standards for enterprise-to-control integration and for batch control.</td></tr>
+<tr><td>JetStream</td><td>The persistence layer of NATS: streams, consumers and replicas.</td></tr>
+<tr><td>JetStream domain</td><td>An isolated JetStream namespace, used here for each plant's leafnode so it works on its own when the WAN is down.</td></tr>
+<tr><td>Job order / job response</td><td>ISA-95 Part 4: a unit of work dispatched to a work unit, and the report of its execution.</td></tr>
+<tr><td>Leafnode</td><td>A NATS server at the edge that connects outbound to a central NATS cluster.</td></tr>
+<tr><td>LIMS</td><td>Laboratory information management system.</td></tr>
+<tr><td>Maturity level</td><td>One of six levels from analog operations to autonomous systems.</td></tr>
+<tr><td>MCP</td><td>Model Context Protocol: a standard way for AI applications to call tools and read data.</td></tr>
+<tr><td>MDM</td><td>Master data management.</td></tr>
+<tr><td>MES</td><td>Manufacturing execution system.</td></tr>
+<tr><td>OEE</td><td>Overall equipment effectiveness: availability × performance × quality.</td></tr>
+<tr><td>Operations request</td><td>ISA-95: a request to produce, e.g. a production order.</td></tr>
+<tr><td>PLM</td><td>Product lifecycle management.</td></tr>
+<tr><td>PMR</td><td>Production material request in SAP EWM.</td></tr>
+<tr><td>Product segment</td><td>ISA-95: one step of a product definition, with its material, equipment, personnel and parameter specifications.</td></tr>
+<tr><td>QMS</td><td>Quality management system.</td></tr>
+<tr><td>RAG</td><td>Retrieval-augmented generation: an LLM answer built on retrieved data.</td></tr>
+<tr><td>Redshift</td><td>Amazon's data warehouse service.</td></tr>
+<tr><td>Rolling update</td><td>Release that replaces running tasks step by step, keeping the service available.</td></tr>
+<tr><td><sup class="ref"><a href="#ref-s1">S1</a></sup> <sup class="ref"><a href="#ref-r1">R1</a></sup></td><td>Source references: S = SAP documentation, R = standards and other references. See <a href="#refs">Sources</a>.</td></tr>
+<tr><td>SCOR</td><td>Supply chain operations reference model (ASCM).</td></tr>
+<tr><td>Sparkplug B</td><td>MQTT specification for topics, payloads and session state.</td></tr>
+<tr><td>Tail sampling</td><td>Keeping or dropping a whole trace after all its spans are seen, for example to keep every error.</td></tr>
+<tr><td>Task definition revision</td><td>Versioned ECS description of a service, including its image. Roll-back means returning to an earlier revision.</td></tr>
+<tr><td><span class="st">UD</span></td><td>Usage decision on an inspection lot.</td></tr>
+<tr><td>HU</td><td>Handling unit: a pallet or container with its contents.</td></tr>
+<tr><td>MIC</td><td>Master inspection characteristic in SAP QM.</td></tr>
+<tr><td>PGI</td><td>Post goods issue for an outbound delivery.</td></tr>
+<tr><td>PSA</td><td>Production supply area: the line-side storage location.</td></tr>
+<tr><td>Purdue model</td><td>Reference model that splits a plant into levels L0–L4 with security zones.</td></tr>
+<tr><td>QM-IDI</td><td>SAP QM inspection data interface for external quality systems.</td></tr>
+<tr><td>WT</td><td>Warehouse task in SAP EWM.</td></tr>
+<tr><td>WMS / WCS</td><td>Warehouse management / control system.</td></tr>
+<tr><td>Work master</td><td>ISA-95 Part 4: the template for how work is done, e.g. a work instruction or SOP.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================ Sources ============================ -->

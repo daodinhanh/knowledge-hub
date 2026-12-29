@@ -1,0 +1,37 @@
+<section class="arc" id="s11">
+<h2><span class="num">11</span>Risks &amp; Technical Debt <span class="inf">Inferred</span></h2>
+<figure><div class="fig narrow"><pre class="mermaid">
+quadrantChart
+  title Risks by likelihood and impact
+  x-axis Low likelihood --> High likelihood
+  y-axis Low impact --> High impact
+  quadrant-1 Act now
+  quadrant-2 Plan mitigation
+  quadrant-3 Monitor
+  quadrant-4 Reduce likelihood
+  SAP interface coupling: [0.68, 0.72]
+  OT security exposure: [0.35, 0.92]
+  LLM wrong answers: [0.62, 0.66]
+  Data leakage via AI: [0.3, 0.86]
+  Adapter drift: [0.7, 0.48]
+  AWS lock-in: [0.45, 0.4]
+  Maturity gap: [0.78, 0.58]
+  Shop-floor adoption: [0.52, 0.8]
+  Single deployment approver: [0.42, 0.5]
+</pre></div><figcaption><b>Figure 34.</b> Risk matrix. Positions are a starting assessment.</figcaption></figure>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Risk</th><th>Why it matters</th><th>Mitigation</th></tr></thead>
+<tbody>
+<tr><td>SAP interface coupling</td><td>Mappings break on S/4 upgrades.</td><td>Released APIs only, one adapter per release, contract tests against a sandbox.</td></tr>
+<tr><td>OT security exposure</td><td>Connecting machines widens the attack surface.</td><td>Zones and conduits, outbound-only leafnodes, read-only drivers.</td></tr>
+<tr><td>LLM wrong answers</td><td>Users act on confident but wrong answers.</td><td>Answers must cite data. "No data" instead of guessing. Feedback loop and evaluation sets.</td></tr>
+<tr><td>Data leakage via AI</td><td>The chatbot could expose data a user may not see.</td><td>MCP tools enforce Entra ID permissions. No direct database access. Logged prompts.</td></tr>
+<tr><td>Adapter drift</td><td>Anti-corruption adapters fall behind vendor changes.</td><td>Contract tests, owners per adapter, version pinning.</td></tr>
+<tr><td>AWS lock-in</td><td>Hard to move or run on-premise later.</td><td>Open formats (Iceberg), open protocols (NATS, OTel), containers.</td></tr>
+<tr><td>Maturity gap</td><td>Sample scores average 2.4 of 6, with Maintenance (1.6) and Quality (2.2) furthest from target, so many capabilities still run on spreadsheets.</td><td>Raise to level 3 (central systems) before investing in levels 5 and 6.</td></tr>
+<tr><td>Shop-floor adoption</td><td>New screens and RFID/barcode steps are skipped.</td><td>Co-design with operators, minimal input, show value back.</td></tr>
+<tr><td>Single deployment approver</td><td>Every release waits for one engineer. Absence delays fixes, and pressure can lead to rushed approvals.</td><td>Name a backup approver, use a written gate checklist, and keep the roll-back job one click away.</td></tr>
+</tbody></table></div>
+</section>
+
+<!-- ============================ 12 ============================ -->

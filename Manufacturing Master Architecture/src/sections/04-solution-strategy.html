@@ -1,0 +1,51 @@
+<section class="arc" id="s4">
+<h2><span class="num">04</span>Solution Strategy <span class="inf">Inferred</span></h2>
+<div class="callout"><p>Sections 4 to 11 describe the target design: the patterns and technology the architecture uses to reach the goals in section 1. They follow the Data, Application and Technology pages of the model. Everything in them is <span class="inf">Inferred</span> unless a source is cited. Items marked <b>addition</b> are recommended on top of the model.</p></div>
+<div class="tbl"><table class="wide">
+<thead><tr><th>Layer</th><th>Strategy</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><span class="tag b">B</span></td><td><b>SAP is the control centre and system of record.</b> The platform requests status changes and never owns them.</td><td>Keeps one truth for orders, stock, cost and quality decisions.</td></tr>
+<tr><td><span class="tag b">B</span></td><td><b>Maturity-driven roadmap.</b> Each release raises named Level 3 capabilities by one or more levels on the 6-level model.</td><td>Ties every investment to a measurable capability gain.</td></tr>
+<tr><td><span class="tag b">B</span></td><td><b>Departments own their data products.</b> Planning, production and maintenance each own a Gold data product.</td><td>Business owners keep definitions, quality and access decisions close to the people who use the data.</td></tr>
+<tr><td><span class="tag d">D</span></td><td><b>Medallion lakehouse on open table formats</b> (Iceberg on S3) with a catalog and a warehouse for serving.</td><td>Cheap, replayable history. No lock-in to one query engine.</td></tr>
+<tr><td><span class="tag d">D</span></td><td><b>Two ingestion paths into the data platform</b>: request-reply through the enterprise API layer, and database CDC from the platform's own services. Events and telemetry stay on the message broker for the operation services and reach analytics only after a service has stored them.</td><td>The data platform has no streaming dependency on the broker, and every analytical record has an owning service.</td></tr>
+<tr><td><span class="tag d">D</span></td><td><b>Route data by type</b>: telemetry to the message broker, transactional data to app services, master data to the MDM service, analytical data to the data platform.</td><td>Each type gets the store and latency it needs.</td></tr>
+<tr><td><span class="tag d">D</span></td><td><b>Data contracts in one schema repository</b>, used by ingestion, the enterprise API layer, edge devices and services.</td><td>Producers can change without breaking consumers.</td></tr>
+<tr><td><span class="tag a">A</span></td><td><b>Anti-corruption layer</b> in front of every enterprise system (ERP, MES, WMS, PLM).</td><td>Vendor models and upgrades stay outside the platform's domain model.</td></tr>
+<tr><td><span class="tag a">A</span></td><td><b>Operation services</b> as independent domain services (planning, shopfloor, Six Sigma, error analytics, lean, tool setting, MDM).</td><td>Small teams ship use cases independently.</td></tr>
+<tr><td><span class="tag a">A</span></td><td><b>One system posts confirmations to SAP per plant</b>: MES where it exists. The platform mediates only where a plant has no MES or its MES cannot reach SAP.</td><td>Prevents double dispatch and double booking.</td></tr>
+<tr><td><span class="tag a">A</span></td><td><b>Temporal for durable workflows</b>, only between the platform's own services.</td><td>Multi-step processes such as a new SKU or a quality hold need timers, retries and human steps. Enterprise systems are reached only through the anti-corruption layer.</td></tr>
+<tr><td><span class="tag a">A</span></td><td><b>AI assistant over governed data</b>, with data access only through an MCP server.</td><td>Answers are grounded in the data platform and access rules stay enforced.</td></tr>
+<tr><td><span class="tag t">T</span></td><td><b>Managed AWS runtime</b>: ECS for all services, RDS, S3, Glue, Redshift, API Gateway, CloudFront.</td><td>Low operating effort and a standard blueprint for every site.</td></tr>
+<tr><td><span class="tag t">T</span></td><td><b>NATS cluster in the cloud and a NATS leafnode on each edge device</b>, with a local database for store-and-forward.</td><td>Outbound-only, resilient plant connectivity.</td></tr>
+<tr><td><span class="tag t">T</span></td><td><b>Observability and identity by default</b>: OpenTelemetry, CloudWatch and Grafana; Microsoft Entra ID for single sign-on.</td><td>Every request is traceable, and access follows corporate identity.</td></tr>
+</tbody></table></div>
+<figure><div class="fig"><pre class="mermaid">
+flowchart LR
+  G1["Operational efficiency"] --> S1["Operation services"]
+  G1 --> S2["Four ingestion styles"]
+  G2["Quality and waste removal"] --> S3["Data products owned by departments"]
+  G2 --> S4["AI assistant via MCP"]
+  G3["Agility"] --> S5["Anti-corruption layer"]
+  G3 --> S6["Temporal workflows between own services"]
+  G4["Raise digital maturity"] --> S7["Maturity-driven roadmap"]
+  G5["Trusted data"] --> S8["Contracts in schema repository"]
+  G5 --> S9["Iceberg lakehouse with catalog"]
+  G6["Secure, managed runtime"] --> S10["AWS ECS, Entra ID, OpenTelemetry"]
+  G6 --> S11["NATS leafnode at the edge"]
+  classDef c_sap fill:#3b82f62e,stroke:#3b82f6,stroke-width:2px
+  classDef c_l3 fill:#a855f72e,stroke:#a855f7,stroke-width:2px
+  classDef c_ot fill:#f59e0b2e,stroke:#f59e0b,stroke-width:2px
+  classDef c_plat fill:#14b8a62e,stroke:#14b8a6,stroke-width:2px
+  classDef c_ppl fill:#ec48992e,stroke:#ec4899,stroke-width:2px
+  classDef c_dec fill:#f43f5e2e,stroke:#f43f5e,stroke-width:2px
+  classDef c_def fill:#06b6d42e,stroke:#06b6d4,stroke-width:2px
+  class G1,G2,G3,G4,S7,G5,G6 c_def
+  class S1,S2,S3,S4,S5,S6,S8,S9,S10 c_plat
+  class S11 c_ot
+  linkStyle default stroke-width:2px
+</pre></div>
+<figcaption><b>Figure 19.</b> How the goals in section 1 lead to the strategies above.</figcaption></figure>
+</section>
+
+<!-- ============================ 5 ============================ -->
